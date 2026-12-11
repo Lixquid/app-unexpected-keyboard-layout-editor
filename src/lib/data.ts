@@ -280,6 +280,21 @@ const xmlBoolean = () =>
         .union([z.boolean(), z.enum(["true", "false"])])
         .transform((v) => v === true || v === "true");
 
+/* xml2js parses an element without attributes and children (e.g. `<key/>`)
+   as the empty string rather than an object, and an element with children
+   but no attributes as an object without `$`. Preprocess to the attribute-
+   holder shape so both the schema and {@link fromXmlKeyboard} can rely on
+   it, accepting e.g. an empty `<key/>` whose key0 defaults like a freshly
+   created key's ({@link newKey}). */
+const xmlElement = <T extends z.ZodTypeAny>(schema: T) =>
+    z.preprocess(
+        (value) =>
+            typeof value === "object" && value !== null
+                ? { $: {}, ...(value as object) }
+                : { $: {} },
+        schema,
+    );
+
 const xmlSchema = z.object({
     keyboard: z.object({
         $: z
@@ -340,61 +355,77 @@ const xmlSchema = z.object({
                 }),
             )
             .optional(),
-        row: z.array(
-            z.object({
-                $: z
-                    .object({
-                        height: z.coerce.number().positive().optional(),
-                        shift: z.coerce.number().positive().optional(),
-                        scale: z.coerce.number().positive().optional(),
-                    })
-                    .optional(),
-                key: z.array(
+        row: z
+            .array(
+                xmlElement(
                     z.object({
-                        $: z.object({
-                            width: z.coerce.number().positive().optional(),
-                            shift: z.coerce.number().positive().optional(),
-                            key0: z.string().optional(),
-                            key1: z.string().optional(),
-                            key2: z.string().optional(),
-                            key3: z.string().optional(),
-                            key4: z.string().optional(),
-                            key5: z.string().optional(),
-                            key6: z.string().optional(),
-                            key7: z.string().optional(),
-                            key8: z.string().optional(),
-                            /** Compass synonyms for key0-key8; both forms are
-                             * accepted by the keyboard, but never both for the
-                             * same direction. */
-                            c: z.string().optional(),
-                            nw: z.string().optional(),
-                            ne: z.string().optional(),
-                            sw: z.string().optional(),
-                            se: z.string().optional(),
-                            w: z.string().optional(),
-                            e: z.string().optional(),
-                            n: z.string().optional(),
-                            s: z.string().optional(),
-                            anticircle: z.string().optional(),
-                            indication: z.string().optional(),
-                            role: z
-                                .enum([
-                                    "normal",
-                                    "action",
-                                    "space_bar",
-                                    "suggestion",
-                                ])
-                                .optional()
-                                .catch(undefined),
-                            /* Legacy: the keyboard app ignores this
+                        $: z
+                            .object({
+                                height: z.coerce.number().positive().optional(),
+                                shift: z.coerce.number().positive().optional(),
+                                scale: z.coerce.number().positive().optional(),
+                            })
+                            .optional(),
+                        key: z
+                            .array(
+                                xmlElement(
+                                    z.object({
+                                        $: z.object({
+                                            width: z.coerce
+                                                .number()
+                                                .positive()
+                                                .optional(),
+                                            shift: z.coerce
+                                                .number()
+                                                .positive()
+                                                .optional(),
+                                            key0: z.string().optional(),
+                                            key1: z.string().optional(),
+                                            key2: z.string().optional(),
+                                            key3: z.string().optional(),
+                                            key4: z.string().optional(),
+                                            key5: z.string().optional(),
+                                            key6: z.string().optional(),
+                                            key7: z.string().optional(),
+                                            key8: z.string().optional(),
+                                            /** Compass synonyms for key0-key8; both forms are
+                                             * accepted by the keyboard, but never both for the
+                                             * same direction. */
+                                            c: z.string().optional(),
+                                            nw: z.string().optional(),
+                                            ne: z.string().optional(),
+                                            sw: z.string().optional(),
+                                            se: z.string().optional(),
+                                            w: z.string().optional(),
+                                            e: z.string().optional(),
+                                            n: z.string().optional(),
+                                            s: z.string().optional(),
+                                            anticircle: z.string().optional(),
+                                            indication: z.string().optional(),
+                                            role: z
+                                                .enum([
+                                                    "normal",
+                                                    "action",
+                                                    "space_bar",
+                                                    "suggestion",
+                                                ])
+                                                .optional()
+                                                .catch(undefined),
+                                            /* Legacy: the keyboard app ignores this
                                attribute; it is accepted on import (and
                                stripped by zod) and dropped on export. */
-                            slider: z.coerce.boolean().optional(),
-                        }),
+                                            slider: z.coerce
+                                                .boolean()
+                                                .optional(),
+                                        }),
+                                    }),
+                                ),
+                            )
+                            .optional(),
                     }),
                 ),
-            }),
-        ),
+            )
+            .optional(),
     }),
 });
 export type XmlKeyboard = z.infer<typeof xmlSchema>;
@@ -513,13 +544,15 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
             xml.keyboard.$?.numpad_script !== ""
                 ? xml.keyboard.$?.numpad_script
                 : undefined,
-        rows: xml.keyboard.row.map((row) => ({
+        rows: (xml.keyboard.row ?? []).map((row) => ({
             height: row.$?.height ?? 1,
             shift: row.$?.shift ?? 0,
             scale: row.$?.scale,
-            keys: row.key.map((key) => ({
+            keys: (row.key ?? []).map((key) => ({
                 width: key.$.width ?? 1,
                 shift: key.$.shift ?? 0,
+                /* A key without key0 (e.g. an empty <key/>) gets "", the
+                   same value a key created in the editor starts with. */
                 key0: str(key.$.key0 ?? key.$.c),
                 key1: str(key.$.key1 ?? key.$.nw),
                 key2: str(key.$.key2 ?? key.$.ne),
@@ -559,6 +592,22 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
             ),
         ),
     };
+}
+
+/**
+ * Validate unparsed XML (e.g. the output of xml2js) and convert it to
+ * {@link KeyboardData}, or return an error message. Unlike passing the raw
+ * xml2js output to {@link fromXmlKeyboard} directly, this uses the validated
+ * (preprocessed) object, so empty elements like `<key/>` are normalized.
+ */
+export function parseXmlKeyboard(
+    xml: unknown,
+):
+    | { keyboard: KeyboardData; error?: undefined }
+    | { keyboard?: undefined; error: string } {
+    const result = xmlSchema.safeParse(xml);
+    if (!result.success) return { error: result.error.message };
+    return { keyboard: fromXmlKeyboard(result.data) };
 }
 
 /** Returns `undefined` if an object is an {@link XmlKeyboard}, otherwise an error message. */
