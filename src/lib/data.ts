@@ -256,6 +256,18 @@ const xmlSchema = z.object({
                             key6: z.string().optional(),
                             key7: z.string().optional(),
                             key8: z.string().optional(),
+                            /** Compass synonyms for key0-key8; both forms are
+                             * accepted by the keyboard, but never both for the
+                             * same direction. */
+                            c: z.string().optional(),
+                            nw: z.string().optional(),
+                            ne: z.string().optional(),
+                            sw: z.string().optional(),
+                            se: z.string().optional(),
+                            w: z.string().optional(),
+                            e: z.string().optional(),
+                            n: z.string().optional(),
+                            s: z.string().optional(),
                             indication: z.string().optional(),
                             slider: z.coerce.boolean().optional(),
                         }),
@@ -357,15 +369,15 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
             keys: row.key.map((key) => ({
                 width: key.$.width ?? 1,
                 shift: key.$.shift ?? 0,
-                key0: str(key.$.key0),
-                key1: str(key.$.key1),
-                key2: str(key.$.key2),
-                key3: str(key.$.key3),
-                key4: str(key.$.key4),
-                key5: str(key.$.key5),
-                key6: str(key.$.key6),
-                key7: str(key.$.key7),
-                key8: str(key.$.key8),
+                key0: str(key.$.key0 ?? key.$.c),
+                key1: str(key.$.key1 ?? key.$.nw),
+                key2: str(key.$.key2 ?? key.$.ne),
+                key3: str(key.$.key3 ?? key.$.sw),
+                key4: str(key.$.key4 ?? key.$.se),
+                key5: str(key.$.key5 ?? key.$.w),
+                key6: str(key.$.key6 ?? key.$.e),
+                key7: str(key.$.key7 ?? key.$.n),
+                key8: str(key.$.key8 ?? key.$.s),
                 indication:
                     key.$.indication !== undefined
                         ? str(key.$.indication)
