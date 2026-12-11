@@ -1,9 +1,10 @@
 import { useState } from "preact/hooks";
 import { ExportCard } from "./components/ExportCard";
 import { KeyboardDialog } from "./components/KeyboardDialog";
+import { ModmapCard } from "./components/ModmapCard";
 import { NewCard } from "./components/NewCard";
 import { Row } from "./components/Row";
-import { KeyboardData, newRow } from "./lib/data";
+import { KeyboardData, PreviewModifier, newRow } from "./lib/data";
 import { qwerty } from "./lib/keyboards";
 import { HistoryQueue, useInitRef } from "./lib/util";
 
@@ -22,6 +23,9 @@ export function App() {
     const [keyboard, setKeyboardRaw] = useState<KeyboardData>(qwerty);
     const [showKeyboardDialog, setShowKeyboardDialog] = useState(false);
     const [moveMode, setMoveMode] = useState(false);
+    const [showModmap, setShowModmap] = useState(false);
+    const [previewModifier, setPreviewModifier] =
+        useState<PreviewModifier>("normal");
     const kbHistory = useInitRef(
         () => new HistoryQueue<KeyboardData>(keyboard, HISTORY_SIZE),
     );
@@ -112,6 +116,21 @@ export function App() {
                                     Move Mode
                                 </button>
                                 <button
+                                    class={`btn btn-outline-secondary ${
+                                        showModmap ? "active" : ""
+                                    }`}
+                                    onClick={() => {
+                                        const next = !showModmap;
+                                        setShowModmap(next);
+                                        if (!next) setPreviewModifier("normal");
+                                    }}
+                                    title="Show / Hide Modmap"
+                                    aria-pressed={showModmap}
+                                >
+                                    <i class="bi bi-diagram-2 me-2" />
+                                    Modmap
+                                </button>
+                                <button
                                     class="btn btn-outline-secondary"
                                     onClick={() => setShowKeyboardDialog(true)}
                                     title="Keyboard Settings"
@@ -182,6 +201,7 @@ export function App() {
                                         }}
                                         key={i}
                                         keyboardData={keyboard}
+                                        previewModifier={previewModifier}
                                     />
                                 ))}
                                 {/* Add Row Button */}
@@ -202,6 +222,14 @@ export function App() {
                         </div>
                     </div>
                 </div>
+                {showModmap && (
+                    <ModmapCard
+                        keyboard={keyboard}
+                        setKeyboard={setKeyboard}
+                        previewModifier={previewModifier}
+                        setPreviewModifier={setPreviewModifier}
+                    />
+                )}
                 <ExportCard keyboard={keyboard} />
                 <div class="mt-5 text-end">
                     <a href="https://github.com/lixquid/app-unexpected-keyboard-layout-editor">

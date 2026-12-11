@@ -418,6 +418,7 @@ export const qwerty: KeyboardData = {
     bottomRow: true,
     embeddedNumberRow: false,
     localeExtraKeys: true,
+    modmap: [],
 };
 
 export const keyboards: Record<string, KeyboardData> = {
@@ -428,6 +429,7 @@ export const keyboards: Record<string, KeyboardData> = {
         embeddedNumberRow: false,
         localeExtraKeys: true,
         rows: [],
+        modmap: [],
     },
     QWERTY: qwerty,
 };

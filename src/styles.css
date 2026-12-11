@@ -47,6 +47,12 @@
     box-shadow: inset 0 0 0 2px var(--bs-primary);
 }
 
+/* A table column that should be as narrow as possible (Bootstrap only
+   provides w-25/50/75/100). */
+.w-1 {
+    width: 1%;
+}
+
 /* The anticircle gesture select button, so it stays a comfortable size
    even when it has no value. */
 .anticircle-button {

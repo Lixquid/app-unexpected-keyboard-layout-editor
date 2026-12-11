@@ -1,5 +1,11 @@
 import { useState } from "preact/hooks";
-import { KeyboardData, RowData, getRowScale, newKey } from "../lib/data";
+import {
+    KeyboardData,
+    PreviewModifier,
+    RowData,
+    getRowScale,
+    newKey,
+} from "../lib/data";
 import { Key } from "./Key";
 import { RowDialog } from "./RowDialog";
 
@@ -25,6 +31,8 @@ export interface RowProps {
     rowIndex: number;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
+    /** The modifier simulated by the layout preview */
+    previewModifier: PreviewModifier;
 }
 
 /** A single row on the keyboard that supports editing */
@@ -118,6 +126,7 @@ export function Row(props: RowProps) {
                             props.updateRow({ ...props.rowData, keys });
                         }}
                         keyboardData={props.keyboardData}
+                        previewModifier={props.previewModifier}
                     />
                 ))}
             </div>

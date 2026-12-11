@@ -65,6 +65,28 @@ export interface RowData {
     keys: KeyData[];
 }
 
+/** The modifiers that a modmap entry can apply to. */
+export type ModmapModifier = "shift" | "ctrl" | "fn";
+
+/** All modifiers, in display order. */
+export const modmapModifiers: ModmapModifier[] = ["shift", "ctrl", "fn"];
+
+/**
+ * A single modmap mapping: while the given modifier is active, pressing a
+ * key whose main output is {@link ModmapEntry.from} produces
+ * {@link ModmapEntry.to} instead. Like the keyboard app, <ctrl /> mappings
+ * are special: the mapping fires first and the Ctrl modifier is then applied
+ * to the result.
+ */
+export interface ModmapEntry {
+    /** The modifier the mapping applies to. */
+    modifier: ModmapModifier;
+    /** The key value the mapping triggers on. */
+    from: string;
+    /** The key value it is replaced with. */
+    to: string;
+}
+
 /** Data structure for a keyboard. */
 export interface KeyboardData {
     /** The name of the keyboard. */
@@ -83,6 +105,9 @@ export interface KeyboardData {
     localeExtraKeys: boolean;
     /** A width that overrides each row's width. */
     width?: number;
+    /** Modmap mappings applied by the keyboard app while a modifier is
+     * active, overriding the modifiers' usual behavior. */
+    modmap: ModmapEntry[];
 }
 //#endregion
 
@@ -123,6 +148,7 @@ export function newKeyboard(): KeyboardData {
         bottomRow: true,
         embeddedNumberRow: false,
         localeExtraKeys: true,
+        modmap: [],
     };
 }
 //#endregion
@@ -147,6 +173,31 @@ export function getRowWidth(row: RowData): number {
         (sum, key) => sum + key.width * scale + key.shift,
         0,
     );
+}
+
+/** A modifier to simulate in the layout preview. */
+export type PreviewModifier = "normal" | ModmapModifier;
+
+/**
+ * The legend to display for a key's main value in the layout preview while
+ * simulating {@link modifier}. Like the keyboard app, a modmap entry takes
+ * priority over the modifier's usual behavior; otherwise Shift capitalizes
+ * single-character values (a rough approximation of the built-in shift
+ * table, which additionally remaps special keys).
+ */
+export function getPreviewLegend(
+    key: KeyData,
+    modmap: ModmapEntry[] | undefined,
+    modifier: PreviewModifier,
+): string {
+    if (modifier === "normal" || key.key0 === "") return key.key0;
+    const entry = modmap?.find(
+        (e) => e.modifier === modifier && e.from === key.key0,
+    );
+    if (entry !== undefined) return entry.to;
+    if (modifier === "shift" && key.key0.length === 1)
+        return key.key0.toLocaleUpperCase();
+    return key.key0;
 }
 
 /** Returns the width for a keyboard. */
@@ -245,6 +296,42 @@ const xmlSchema = z.object({
                 locale_extra_keys: o.locale_extra_keys,
             }))
             .optional(),
+        modmap: z
+            .array(
+                z.object({
+                    shift: z
+                        .array(
+                            z.object({
+                                $: z.object({
+                                    a: z.string(),
+                                    b: z.string(),
+                                }),
+                            }),
+                        )
+                        .optional(),
+                    ctrl: z
+                        .array(
+                            z.object({
+                                $: z.object({
+                                    a: z.string(),
+                                    b: z.string(),
+                                }),
+                            }),
+                        )
+                        .optional(),
+                    fn: z
+                        .array(
+                            z.object({
+                                $: z.object({
+                                    a: z.string(),
+                                    b: z.string(),
+                                }),
+                            }),
+                        )
+                        .optional(),
+                }),
+            )
+            .optional(),
         row: z.array(
             z.object({
                 $: z
@@ -317,6 +404,19 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
         return v;
     }
 
+    /* The modmap element, omitting modifiers without entries (the xml
+       builder would emit invalid empty elements for undefined values). */
+    const modmapBlock: Partial<
+        Record<ModmapModifier, { $: { a: string; b: string } }[]>
+    > = {};
+    for (const modifier of modmapModifiers) {
+        const entries = data.modmap.filter((e) => e.modifier === modifier);
+        if (entries.length > 0)
+            modmapBlock[modifier] = entries.map((e) => ({
+                $: { a: str(e.from), b: str(e.to) },
+            }));
+    }
+
     return {
         keyboard: {
             $: {
@@ -327,6 +427,7 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
                 name: str(data.name),
                 script: data.script !== "" ? str(data.script) : undefined,
             },
+            modmap: data.modmap.length > 0 ? [modmapBlock] : undefined,
             row: data.rows.map((row) => ({
                 $: {
                     height: row.height !== 1 ? row.height : undefined,
@@ -427,6 +528,15 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
         embeddedNumberRow: bool(xml.keyboard.$?.embedded_number_row) ?? false,
         localeExtraKeys: bool(xml.keyboard.$?.locale_extra_keys) ?? true,
         width: xml.keyboard.$?.width,
+        modmap: (xml.keyboard.modmap ?? []).flatMap((block) =>
+            modmapModifiers.flatMap((modifier) =>
+                (block[modifier] ?? []).map((mapping) => ({
+                    modifier,
+                    from: mapping.$.a,
+                    to: mapping.$.b,
+                })),
+            ),
+        ),
     };
 }
 

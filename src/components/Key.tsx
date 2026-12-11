@@ -1,5 +1,11 @@
 import { useMemo, useState } from "preact/hooks";
-import { KeyData, KeyboardData, getKeyboardWidth } from "../lib/data";
+import {
+    KeyData,
+    KeyboardData,
+    PreviewModifier,
+    getKeyboardWidth,
+    getPreviewLegend,
+} from "../lib/data";
 import { KeyDialog } from "./KeyDialog";
 import { KeyLegend } from "./KeyLegend";
 
@@ -25,6 +31,8 @@ export interface KeyProps {
     moveKeyTo: (target: number) => void;
     /** Width multiplier applied by the containing row's scale (1 if none) */
     rowScale: number;
+    /** The modifier simulated by the layout preview */
+    previewModifier: PreviewModifier;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -101,7 +109,13 @@ export function Key(props: KeyProps) {
                         (props.keyData.shift / keyboardWidth) * 100 + "%",
                 }}
             >
-                <KeyLegend legend={props.keyData.key0} />
+                <KeyLegend
+                    legend={getPreviewLegend(
+                        props.keyData,
+                        props.keyboardData.modmap,
+                        props.previewModifier,
+                    )}
+                />
                 {props.keyData.indication && (
                     <div class="position-absolute bottom-0 start-50 translate-middle-x small text-body-secondary text-nowrap">
                         {props.keyData.indication}
