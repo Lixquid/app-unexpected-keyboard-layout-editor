@@ -204,19 +204,34 @@ export function App() {
                                         previewModifier={previewModifier}
                                     />
                                 ))}
-                                {/* Add Row Button */}
+                                {/* Add Row Button (drop target for
+                                    deleting in move mode) */}
                                 <button
-                                    class="btn btn-outline-success w-100 mt-3"
-                                    disabled={moveMode}
+                                    class={`btn ${
+                                        moveMode
+                                            ? "btn-outline-danger"
+                                            : "btn-outline-success"
+                                    } w-100 mt-3`}
+                                    data-drop-delete={moveMode ? "" : undefined}
                                     onClick={() => {
+                                        if (moveMode) return;
                                         setKeyboard({
                                             ...keyboard,
                                             rows: [...keyboard.rows, newRow()],
                                         });
                                     }}
                                 >
-                                    <i class="bi bi-plus-lg me-2" />
-                                    Add Row
+                                    {moveMode ? (
+                                        <>
+                                            <i class="bi bi-trash3 me-2" />
+                                            Drop here to delete
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i class="bi bi-plus-lg me-2" />
+                                            Add Row
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </div>

@@ -46,13 +46,18 @@ export function Row(props: RowProps) {
         handle.classList.add("drag-source");
         let last: HTMLElement | null = null;
         const move = (ev: PointerEvent) => {
-            const hit = (
-                document.elementFromPoint(
-                    ev.clientX,
-                    ev.clientY,
-                ) as HTMLElement | null
-            )?.closest("[data-row-index]") as HTMLElement | null;
-            const target = hit !== null && hit !== myRow ? hit : null;
+            const point = document.elementFromPoint(ev.clientX, ev.clientY);
+            const hit = point?.closest(
+                "[data-row-index]",
+            ) as HTMLElement | null;
+            /* Rows reorder within the keyboard; the "Drop here to delete"
+               button (move mode only) deletes the dragged row. */
+            const target =
+                hit !== null && hit !== myRow
+                    ? hit
+                    : (point?.closest(
+                          "[data-drop-delete]",
+                      ) as HTMLElement | null);
             if (target === last) return;
             last?.classList.remove("drop-target");
             target?.classList.add("drop-target");
@@ -66,8 +71,10 @@ export function Row(props: RowProps) {
             const t = last;
             last = null;
             t?.classList.remove("drop-target");
-            if (t !== null && t.dataset["rowIndex"] !== undefined) {
-                props.moveRowTo(Number(t.dataset["rowIndex"]));
+            if (t !== null) {
+                if (t.hasAttribute("data-drop-delete")) props.deleteRow();
+                else if (t.dataset["rowIndex"] !== undefined)
+                    props.moveRowTo(Number(t.dataset["rowIndex"]));
             }
         };
         document.addEventListener("pointermove", move);

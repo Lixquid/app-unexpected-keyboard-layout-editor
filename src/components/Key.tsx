@@ -54,18 +54,21 @@ export function Key(props: KeyProps) {
         btn.classList.add("drag-source");
         let last: HTMLElement | null = null;
         const move = (ev: PointerEvent) => {
-            const hit = (
-                document.elementFromPoint(
-                    ev.clientX,
-                    ev.clientY,
-                ) as HTMLElement | null
-            )?.closest("[data-key-index]") as HTMLElement | null;
+            const point = document.elementFromPoint(ev.clientX, ev.clientY);
+            const hit = point?.closest(
+                "[data-key-index]",
+            ) as HTMLElement | null;
+            /* Keys reorder within their row; the "Drop here to delete"
+               button (move mode only) deletes the dragged key. */
             const target =
                 hit !== null &&
                 hit !== btn &&
                 hit.closest("[data-row-index]") === myRow
                     ? hit
-                    : null;
+                    : (point?.closest(
+                          "[data-drop-delete]",
+                      ) as HTMLElement | null);
+
             if (target === last) return;
             last?.classList.remove("drop-target");
             target?.classList.add("drop-target");
@@ -79,8 +82,10 @@ export function Key(props: KeyProps) {
             const t = last;
             last = null;
             t?.classList.remove("drop-target");
-            if (t !== null && t.dataset["keyIndex"] !== undefined) {
-                props.moveKeyTo(Number(t.dataset["keyIndex"]));
+            if (t !== null) {
+                if (t.hasAttribute("data-drop-delete")) props.deleteKey();
+                else if (t.dataset["keyIndex"] !== undefined)
+                    props.moveKeyTo(Number(t.dataset["keyIndex"]));
             }
         };
         document.addEventListener("pointermove", move);
