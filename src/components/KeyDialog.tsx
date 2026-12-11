@@ -37,6 +37,9 @@ export function KeyDialog(props: KeyDialogProps) {
     const [key6, setKey6] = useState(props.keyData.key6);
     const [key7, setKey7] = useState(props.keyData.key7);
     const [key8, setKey8] = useState(props.keyData.key8);
+    const [indication, setIndication] = useState(
+        props.keyData.indication ?? "",
+    );
 
     const [showCornerKeys, setShowCornerKeys] = useState(false);
     const [showEdgeKeys, setShowEdgeKeys] = useState(false);
@@ -84,6 +87,7 @@ export function KeyDialog(props: KeyDialogProps) {
             key6,
             key7,
             key8,
+            indication: indication !== "" ? indication : undefined,
             slider,
         };
     }
@@ -121,6 +125,7 @@ export function KeyDialog(props: KeyDialogProps) {
         setKey6(key.key6);
         setKey7(key.key7);
         setKey8(key.key8);
+        setIndication(key.indication ?? "");
         props.updateKey(key);
         showToast("Key replaced");
     }
@@ -227,6 +232,10 @@ export function KeyDialog(props: KeyDialogProps) {
                                         key6,
                                         key7,
                                         key8,
+                                        indication:
+                                            indication !== ""
+                                                ? indication
+                                                : undefined,
                                     });
                                     props.onClose();
                                 }}
@@ -516,6 +525,30 @@ export function KeyDialog(props: KeyDialogProps) {
                                 </div>
                             </div>
                             <div class="mb-3">
+                                <label
+                                    class="form-label"
+                                    for="indication-input"
+                                >
+                                    Indication
+                                </label>
+                                <input
+                                    id="indication-input"
+                                    class="form-control"
+                                    type="text"
+                                    value={indication}
+                                    onInput={(e) =>
+                                        setIndication(
+                                            (e.target as HTMLInputElement)
+                                                .value,
+                                        )
+                                    }
+                                />
+                                <div class="form-text">
+                                    An extra label shown under the main label,
+                                    for example "ABC" on a 2A typing key.
+                                </div>
+                            </div>
+                            <div class="mb-3">
                                 <div class="form-check form-switch">
                                     <input
                                         class="form-check-input"
@@ -544,6 +577,12 @@ export function KeyDialog(props: KeyDialogProps) {
                                 </div>
                             </div>
                         </>
+                    )}
+                    {key8.trim() !== "" && indication.trim() !== "" && (
+                        <div class="text-warning mt-3">
+                            <i class="bi bi-exclamation-triangle-fill me-2" />
+                            The indication overlaps the swipe down (bottom) key.
+                        </div>
                     )}
                 </>
             </Modal>

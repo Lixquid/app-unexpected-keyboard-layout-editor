@@ -27,6 +27,12 @@ export interface KeyData {
     /** The bottom insert sequence of the key. */
     key8: string;
     /**
+     * An extra label shown under the main label, intended as a legend for
+     * 2A typing (e.g. `key0="2"` with `indication="ABC"`). Note that this
+     * overlaps {@link key8} if both are set.
+     */
+    indication?: string;
+    /**
      * If this key can activate its {@link key5} or {@link key6} sequences by
      * swiping.
      */
@@ -126,6 +132,7 @@ const keyDataSchema = z.object({
     key6: z.string().default(""),
     key7: z.string().default(""),
     key8: z.string().default(""),
+    indication: z.string().optional(),
     slider: z.boolean().default(false),
 });
 
@@ -203,6 +210,7 @@ const xmlSchema = z.object({
                             key6: z.string().optional(),
                             key7: z.string().optional(),
                             key8: z.string().optional(),
+                            indication: z.string().optional(),
                             slider: z.coerce.boolean().optional(),
                         }),
                     }),
@@ -254,6 +262,9 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
                         key6: key.key6 !== "" ? str(key.key6) : undefined,
                         key7: key.key7 !== "" ? str(key.key7) : undefined,
                         key8: key.key8 !== "" ? str(key.key8) : undefined,
+                        indication: key.indication
+                            ? str(key.indication)
+                            : undefined,
                     },
                 })),
             })),
@@ -299,6 +310,10 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
                 key6: str(key.$.key6),
                 key7: str(key.$.key7),
                 key8: str(key.$.key8),
+                indication:
+                    key.$.indication !== undefined
+                        ? str(key.$.indication)
+                        : undefined,
                 slider: key.$.slider ?? false,
             })),
         })),

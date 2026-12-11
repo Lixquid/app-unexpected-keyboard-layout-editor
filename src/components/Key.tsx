@@ -96,6 +96,11 @@ export function Key(props: KeyProps) {
                 }}
             >
                 <KeyLegend legend={props.keyData.key0} />
+                {props.keyData.indication && (
+                    <div class="position-absolute bottom-0 start-50 translate-middle-x small text-body-secondary text-nowrap">
+                        {props.keyData.indication}
+                    </div>
+                )}
                 {props.keyData.key1 && (
                     <KeyLegend
                         legend={props.keyData.key1}
