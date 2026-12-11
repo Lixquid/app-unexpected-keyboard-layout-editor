@@ -37,6 +37,7 @@ export function KeyDialog(props: KeyDialogProps) {
     const [key6, setKey6] = useState(props.keyData.key6);
     const [key7, setKey7] = useState(props.keyData.key7);
     const [key8, setKey8] = useState(props.keyData.key8);
+    const [anticircle, setAnticircle] = useState(props.keyData.anticircle);
     const [indication, setIndication] = useState(
         props.keyData.indication ?? "",
     );
@@ -44,6 +45,9 @@ export function KeyDialog(props: KeyDialogProps) {
     const [showCornerKeys, setShowCornerKeys] = useState(false);
     const [showEdgeKeys, setShowEdgeKeys] = useState(false);
     const [showAdvanced, setShowAdvanced] = useState(false);
+    // Whether the key already had an anticircle value when the dialog was
+    // opened; the anticircle button shows if it did, or if Advanced is open.
+    const [hadAnticircle] = useState(props.keyData.anticircle !== "");
     const [toast, setToast] = useState<{
         message: string;
         variant?: "normal" | "error";
@@ -58,6 +62,7 @@ export function KeyDialog(props: KeyDialogProps) {
         | "key6"
         | "key7"
         | "key8"
+        | "anticircle"
     >("key0");
 
     // Auto-dismiss the toast.
@@ -87,6 +92,7 @@ export function KeyDialog(props: KeyDialogProps) {
             key6,
             key7,
             key8,
+            anticircle,
             indication: indication !== "" ? indication : undefined,
             slider,
         };
@@ -125,6 +131,7 @@ export function KeyDialog(props: KeyDialogProps) {
         setKey6(key.key6);
         setKey7(key.key7);
         setKey8(key.key8);
+        setAnticircle(key.anticircle);
         setIndication(key.indication ?? "");
         props.updateKey(key);
         showToast("Key replaced");
@@ -232,6 +239,7 @@ export function KeyDialog(props: KeyDialogProps) {
                                         key6,
                                         key7,
                                         key8,
+                                        anticircle,
                                         indication:
                                             indication !== ""
                                                 ? indication
@@ -405,6 +413,25 @@ export function KeyDialog(props: KeyDialogProps) {
                             </button>
                         </div>
                     </div>
+                    {(hadAnticircle || showAdvanced) && (
+                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                            {/* Anticircle Gesture Input */}
+                            <span class="text-body-secondary">
+                                Anti-clockwise gesture
+                            </span>
+                            <button
+                                class={`btn btn-secondary anticircle-button ${
+                                    selectedRegion === "anticircle"
+                                        ? "active"
+                                        : ""
+                                }`}
+                                onClick={() => setSelectedRegion("anticircle")}
+                                title="Anti-clockwise Circle Input"
+                            >
+                                <KeyLegend legend={anticircle} />
+                            </button>
+                        </div>
+                    )}
 
                     <div class="mb-3">
                         <KeyInput
@@ -427,7 +454,10 @@ export function KeyDialog(props: KeyDialogProps) {
                                                   ? key7
                                                   : selectedRegion === "key8"
                                                     ? key8
-                                                    : ""
+                                                    : selectedRegion ===
+                                                        "anticircle"
+                                                      ? anticircle
+                                                      : ""
                             }
                             updateInput={(value) => {
                                 switch (selectedRegion) {
@@ -457,6 +487,9 @@ export function KeyDialog(props: KeyDialogProps) {
                                         break;
                                     case "key8":
                                         setKey8(value);
+                                        break;
+                                    case "anticircle":
+                                        setAnticircle(value);
                                         break;
                                 }
                             }}

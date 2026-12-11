@@ -20,6 +20,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -34,6 +35,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -48,6 +50,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -62,6 +65,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -76,6 +80,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -90,6 +95,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -104,6 +110,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -118,6 +125,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -132,6 +140,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -146,6 +155,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
             ],
@@ -166,6 +176,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -180,6 +191,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -194,6 +206,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -208,6 +221,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -222,6 +236,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -236,6 +251,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -250,6 +266,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -264,6 +281,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -278,6 +296,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
             ],
@@ -298,6 +317,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -312,6 +332,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -326,6 +347,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -340,6 +362,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -354,6 +377,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -368,6 +392,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -382,6 +407,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -396,6 +422,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
                 {
@@ -410,6 +437,7 @@ export const qwerty: KeyboardData = {
                     key6: "",
                     key7: "",
                     key8: "",
+                    anticircle: "",
                     slider: false,
                 },
             ],
