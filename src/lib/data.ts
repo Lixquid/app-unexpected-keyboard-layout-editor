@@ -45,6 +45,14 @@ export interface RowData {
     height: number;
     /** Amount of padding to add above the row. Defaults to 0. */
     shift: number;
+    /**
+     * If set, every key's width in the row is scaled proportionally so that
+     * the row totals this many key units (mirroring the keyboard app, which
+     * applies this once when parsing the layout). Key padding ({@link shift})
+     * is not scaled, so the resulting row totals exactly this width only when
+     * no key has a shift.
+     */
+    scale?: number;
     /** Keys in the row. */
     keys: KeyData[];
 }
@@ -112,16 +120,33 @@ export function newKeyboard(): KeyboardData {
 //#endregion
 
 //#region Utility Functions
+/**
+ * The multiplier that {@link RowData.scale} applies to each key width in the
+ * row, or 1 when the row has no scale. Mirrors the keyboard app's
+ * `Row.updateWidth`.
+ */
+export function getRowScale(row: RowData): number {
+    if (row.scale === undefined || !(row.scale > 0)) return 1;
+    const total = row.keys.reduce((sum, key) => sum + key.width + key.shift, 0);
+    if (total <= 0) return 1;
+    return row.scale / total;
+}
+
+/** Returns the effective width of a row in key units, accounting for scale. */
+export function getRowWidth(row: RowData): number {
+    const scale = getRowScale(row);
+    return row.keys.reduce(
+        (sum, key) => sum + key.width * scale + key.shift,
+        0,
+    );
+}
+
 /** Returns the width for a keyboard. */
 export function getKeyboardWidth(data: KeyboardData): number {
     // If a width is specified, use that.
     if (data.width !== undefined) return data.width;
     // Otherwise, find the widest row.
-    return Math.max(
-        ...data.rows.map((row) =>
-            row.keys.reduce((sum, key) => sum + key.width + key.shift, 0),
-        ),
-    );
+    return Math.max(...data.rows.map(getRowWidth));
 }
 //#endregion
 
@@ -148,6 +173,7 @@ const keyDataSchema = z.object({
 const rowDataSchema = z.object({
     height: z.number().default(1),
     shift: z.number().default(0),
+    scale: z.number().positive().optional(),
     keys: z.array(keyDataSchema).default([]),
 });
 
@@ -213,6 +239,7 @@ const xmlSchema = z.object({
                     .object({
                         height: z.coerce.number().positive().optional(),
                         shift: z.coerce.number().positive().optional(),
+                        scale: z.coerce.number().positive().optional(),
                     })
                     .optional(),
                 key: z.array(
@@ -267,6 +294,7 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
                 $: {
                     height: row.height !== 1 ? row.height : undefined,
                     shift: row.shift !== 0 ? row.shift : undefined,
+                    scale: row.scale,
                 },
                 key: row.keys.map((key) => ({
                     $: {
@@ -325,6 +353,7 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
         rows: xml.keyboard.row.map((row) => ({
             height: row.$?.height ?? 1,
             shift: row.$?.shift ?? 0,
+            scale: row.$?.scale,
             keys: row.key.map((key) => ({
                 width: key.$.width ?? 1,
                 shift: key.$.shift ?? 0,

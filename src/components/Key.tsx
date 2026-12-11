@@ -23,6 +23,8 @@ export interface KeyProps {
     keyIndex: number;
     /** Callback to move the key to an absolute index within its row */
     moveKeyTo: (target: number) => void;
+    /** Width multiplier applied by the containing row's scale (1 if none) */
+    rowScale: number;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -90,7 +92,11 @@ export function Key(props: KeyProps) {
                     if (!props.moveMode) setDialogOpen(true);
                 }}
                 style={{
-                    width: (props.keyData.width / keyboardWidth) * 100 + "%",
+                    width:
+                        ((props.keyData.width * props.rowScale) /
+                            keyboardWidth) *
+                            100 +
+                        "%",
                     marginLeft:
                         (props.keyData.shift / keyboardWidth) * 100 + "%",
                 }}

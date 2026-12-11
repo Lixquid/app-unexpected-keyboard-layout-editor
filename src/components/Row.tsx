@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { KeyboardData, RowData, newKey } from "../lib/data";
+import { KeyboardData, RowData, getRowScale, newKey } from "../lib/data";
 import { Key } from "./Key";
 import { RowDialog } from "./RowDialog";
 
@@ -109,6 +109,7 @@ export function Row(props: RowProps) {
                         canMoveRight={j < props.rowData.keys.length - 1}
                         moveMode={props.moveMode}
                         keyIndex={j}
+                        rowScale={getRowScale(props.rowData)}
                         moveKeyTo={(target) => {
                             const keys = [...props.rowData.keys];
                             if (target < 0 || target >= keys.length) return;
