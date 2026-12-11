@@ -13,10 +13,16 @@ export interface RowProps {
     deleteRow: () => void;
     /** Callback to move the row up or down within the keyboard */
     moveRow: (delta: number) => void;
+    /** Callback to move the row to an absolute index within the keyboard */
+    moveRowTo: (target: number) => void;
     /** If the row has a position above it */
     canMoveUp: boolean;
     /** If the row has a position below it */
     canMoveDown: boolean;
+    /** If move mode is enabled */
+    moveMode: boolean;
+    /** The index of this row within the keyboard */
+    rowIndex: number;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -25,9 +31,46 @@ export interface RowProps {
 export function Row(props: RowProps) {
     const [showEditDialog, setShowEditDialog] = useState(false);
 
+    /** Starts a pointer-based drag to reorder this row. */
+    function handleRowDragStart(e: PointerEvent) {
+        const handle = e.currentTarget as HTMLElement;
+        const myRow = handle.closest("[data-row-index]");
+        handle.classList.add("drag-source");
+        let last: HTMLElement | null = null;
+        const move = (ev: PointerEvent) => {
+            const hit = (
+                document.elementFromPoint(
+                    ev.clientX,
+                    ev.clientY,
+                ) as HTMLElement | null
+            )?.closest("[data-row-index]") as HTMLElement | null;
+            const target = hit !== null && hit !== myRow ? hit : null;
+            if (target === last) return;
+            last?.classList.remove("drop-target");
+            target?.classList.add("drop-target");
+            last = target;
+        };
+        const finish = () => {
+            document.removeEventListener("pointermove", move);
+            document.removeEventListener("pointerup", finish);
+            document.removeEventListener("pointercancel", finish);
+            handle.classList.remove("drag-source");
+            const t = last;
+            last = null;
+            t?.classList.remove("drop-target");
+            if (t !== null && t.dataset["rowIndex"] !== undefined) {
+                props.moveRowTo(Number(t.dataset["rowIndex"]));
+            }
+        };
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", finish);
+        document.addEventListener("pointercancel", finish);
+    }
+
     return (
         <div
             class="row g-0"
+            data-row-index={props.rowIndex}
             style={{ marginTop: props.rowData.shift * 5 + 0.2 + "rem" }}
         >
             <div
@@ -64,32 +107,55 @@ export function Row(props: RowProps) {
                         }}
                         canMoveLeft={j > 0}
                         canMoveRight={j < props.rowData.keys.length - 1}
+                        moveMode={props.moveMode}
+                        keyIndex={j}
+                        moveKeyTo={(target) => {
+                            const keys = [...props.rowData.keys];
+                            if (target < 0 || target >= keys.length) return;
+                            const [k] = keys.splice(j, 1);
+                            keys.splice(target, 0, k!);
+                            props.updateRow({ ...props.rowData, keys });
+                        }}
                         keyboardData={props.keyboardData}
                     />
                 ))}
             </div>
             <div class="col-auto d-flex justify-content-center align-items-center ps-2">
-                {/* Add Key Button */}
-                <button
-                    class="btn btn-outline-success"
-                    onClick={() =>
-                        props.updateRow({
-                            ...props.rowData,
-                            keys: [...props.rowData.keys, newKey()],
-                        })
-                    }
-                    title="Add Key"
-                >
-                    <i class="bi bi-plus-lg" />
-                </button>
-                {/* Row Settings Button */}
-                <button
-                    class="btn btn-outline-primary ms-2"
-                    onClick={() => setShowEditDialog(true)}
-                    title="Row Settings"
-                >
-                    <i class="bi bi-gear-fill" />
-                </button>
+                {props.moveMode ? (
+                    /* Row Grab Handle (move mode) */
+                    <button
+                        type="button"
+                        class="move-handle"
+                        onPointerDown={handleRowDragStart}
+                        title="Drag to reorder row"
+                    >
+                        <i class="bi bi-grip-horizontal" />
+                    </button>
+                ) : (
+                    <>
+                        {/* Add Key Button */}
+                        <button
+                            class="btn btn-outline-success"
+                            onClick={() =>
+                                props.updateRow({
+                                    ...props.rowData,
+                                    keys: [...props.rowData.keys, newKey()],
+                                })
+                            }
+                            title="Add Key"
+                        >
+                            <i class="bi bi-plus-lg" />
+                        </button>
+                        {/* Row Settings Button */}
+                        <button
+                            class="btn btn-outline-secondary ms-2"
+                            onClick={() => setShowEditDialog(true)}
+                            title="Row Settings"
+                        >
+                            <i class="bi bi-gear-fill" />
+                        </button>
+                    </>
+                )}
             </div>
             {/* Row Settings Dialog */}
             {showEditDialog && (

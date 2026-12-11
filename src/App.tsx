@@ -21,6 +21,7 @@ const HISTORY_SIZE = 100;
 export function App() {
     const [keyboard, setKeyboardRaw] = useState<KeyboardData>(qwerty);
     const [showKeyboardDialog, setShowKeyboardDialog] = useState(false);
+    const [moveMode, setMoveMode] = useState(false);
     const kbHistory = useInitRef(
         () => new HistoryQueue<KeyboardData>(keyboard, HISTORY_SIZE),
     );
@@ -100,14 +101,25 @@ export function App() {
                                     Redo
                                 </button>
                             </div>
-                            <button
-                                class="btn btn-outline-primary"
-                                onClick={() => setShowKeyboardDialog(true)}
-                                title="Keyboard Settings"
-                            >
-                                <i class="bi bi-gear-fill me-2" />
-                                Keyboard Settings
-                            </button>
+                            <div class="d-flex gap-2">
+                                <button
+                                    class={`btn btn-outline-primary ${moveMode ? "active" : ""}`}
+                                    onClick={() => setMoveMode(!moveMode)}
+                                    title="Toggle move mode"
+                                    aria-pressed={moveMode}
+                                >
+                                    <i class="bi bi-arrows-move me-2" />
+                                    Move Mode
+                                </button>
+                                <button
+                                    class="btn btn-outline-secondary"
+                                    onClick={() => setShowKeyboardDialog(true)}
+                                    title="Keyboard Settings"
+                                >
+                                    <i class="bi bi-gear-fill me-2" />
+                                    Keyboard Settings
+                                </button>
+                            </div>
                         </div>
                         <hr />
                         {/* The keyboard itself is wider than a phone screen;
@@ -152,6 +164,22 @@ export function App() {
                                         canMoveDown={
                                             i < keyboard.rows.length - 1
                                         }
+                                        moveMode={moveMode}
+                                        rowIndex={i}
+                                        moveRowTo={(target) => {
+                                            const rows = [...keyboard.rows];
+                                            if (
+                                                target < 0 ||
+                                                target >= rows.length
+                                            )
+                                                return;
+                                            const [r] = rows.splice(i, 1);
+                                            rows.splice(target, 0, r!);
+                                            setKeyboard({
+                                                ...keyboard,
+                                                rows,
+                                            });
+                                        }}
                                         key={i}
                                         keyboardData={keyboard}
                                     />
@@ -159,6 +187,7 @@ export function App() {
                                 {/* Add Row Button */}
                                 <button
                                     class="btn btn-outline-success w-100 mt-3"
+                                    disabled={moveMode}
                                     onClick={() => {
                                         setKeyboard({
                                             ...keyboard,

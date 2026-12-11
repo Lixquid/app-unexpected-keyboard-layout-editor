@@ -17,6 +17,12 @@ export interface KeyProps {
     canMoveLeft: boolean;
     /** If the key has a position to its right */
     canMoveRight: boolean;
+    /** If move mode is enabled */
+    moveMode: boolean;
+    /** The index of this key within its row */
+    keyIndex: number;
+    /** Callback to move the key to an absolute index within its row */
+    moveKeyTo: (target: number) => void;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -30,11 +36,59 @@ export function Key(props: KeyProps) {
         [props.keyboardData],
     );
 
+    /** Starts a pointer-based drag to reorder this key within its row. */
+    function handleKeyDragStart(e: PointerEvent) {
+        if (!props.moveMode || e.button !== 0) return;
+        const btn = e.currentTarget as HTMLElement;
+        const myRow = btn.closest("[data-row-index]");
+        btn.classList.add("drag-source");
+        let last: HTMLElement | null = null;
+        const move = (ev: PointerEvent) => {
+            const hit = (
+                document.elementFromPoint(
+                    ev.clientX,
+                    ev.clientY,
+                ) as HTMLElement | null
+            )?.closest("[data-key-index]") as HTMLElement | null;
+            const target =
+                hit !== null &&
+                hit !== btn &&
+                hit.closest("[data-row-index]") === myRow
+                    ? hit
+                    : null;
+            if (target === last) return;
+            last?.classList.remove("drop-target");
+            target?.classList.add("drop-target");
+            last = target;
+        };
+        const finish = () => {
+            document.removeEventListener("pointermove", move);
+            document.removeEventListener("pointerup", finish);
+            document.removeEventListener("pointercancel", finish);
+            btn.classList.remove("drag-source");
+            const t = last;
+            last = null;
+            t?.classList.remove("drop-target");
+            if (t !== null && t.dataset["keyIndex"] !== undefined) {
+                props.moveKeyTo(Number(t.dataset["keyIndex"]));
+            }
+        };
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", finish);
+        document.addEventListener("pointercancel", finish);
+    }
+
     return (
         <>
             <button
-                class="btn btn-secondary position-relative h-100"
-                onClick={() => setDialogOpen(true)}
+                class={`btn btn-secondary position-relative h-100${
+                    props.moveMode ? " move-draggable" : ""
+                }`}
+                data-key-index={props.keyIndex}
+                onPointerDown={handleKeyDragStart}
+                onClick={() => {
+                    if (!props.moveMode) setDialogOpen(true);
+                }}
                 style={{
                     width: (props.keyData.width / keyboardWidth) * 100 + "%",
                     marginLeft:
