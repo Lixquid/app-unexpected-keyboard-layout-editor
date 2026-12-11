@@ -45,11 +45,6 @@ export interface KeyData {
      * edit and export.
      */
     role?: "normal" | "action" | "space_bar" | "suggestion";
-    /**
-     * If this key can activate its {@link key5} or {@link key6} sequences by
-     * swiping.
-     */
-    slider: boolean;
 }
 
 /** Data structure for a single row. */
@@ -107,7 +102,6 @@ export function newKey(): KeyData {
         key7: "",
         key8: "",
         anticircle: "",
-        slider: false,
     };
 }
 
@@ -185,7 +179,6 @@ const keyDataSchema = z.object({
         .enum(["normal", "action", "space_bar", "suggestion"])
         .optional()
         .catch(undefined),
-    slider: z.boolean().default(false),
 });
 
 /** Schema for validating a copied {@link RowData} object. */
@@ -298,6 +291,9 @@ const xmlSchema = z.object({
                                 ])
                                 .optional()
                                 .catch(undefined),
+                            /* Legacy: the keyboard app ignores this
+                               attribute; it is accepted on import (and
+                               stripped by zod) and dropped on export. */
                             slider: z.coerce.boolean().optional(),
                         }),
                     }),
@@ -341,7 +337,6 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
                     $: {
                         width: key.width !== 1 ? key.width : undefined,
                         shift: key.shift !== 0 ? key.shift : undefined,
-                        slider: key.slider ? true : undefined,
 
                         key0: key.key0 !== "" ? str(key.key0) : undefined,
                         key1: key.key1 !== "" ? str(key.key1) : undefined,
@@ -426,7 +421,6 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
                     key.$.role === "suggestion"
                         ? key.$.role
                         : undefined,
-                slider: key.$.slider ?? false,
             })),
         })),
         bottomRow: bool(xml.keyboard.$?.bottom_row) ?? true,

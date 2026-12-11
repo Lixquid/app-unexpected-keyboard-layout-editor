@@ -27,7 +27,6 @@ export interface KeyDialogProps {
 export function KeyDialog(props: KeyDialogProps) {
     const [shift, setShift] = useState(props.keyData.shift * 100);
     const [width, setWidth] = useState(props.keyData.width * 100);
-    const [slider, setSlider] = useState(false);
     const [key0, setKey0] = useState(props.keyData.key0);
     const [key1, setKey1] = useState(props.keyData.key1);
     const [key2, setKey2] = useState(props.keyData.key2);
@@ -94,7 +93,6 @@ export function KeyDialog(props: KeyDialogProps) {
             key8,
             anticircle,
             indication: indication !== "" ? indication : undefined,
-            slider,
         };
     }
 
@@ -121,7 +119,6 @@ export function KeyDialog(props: KeyDialogProps) {
         // Reflect the pasted key in the dialog.
         setShift(key.shift * 100);
         setWidth(key.width * 100);
-        setSlider(key.slider);
         setKey0(key.key0);
         setKey1(key.key1);
         setKey2(key.key2);
@@ -579,34 +576,6 @@ export function KeyDialog(props: KeyDialogProps) {
                                 <div class="form-text">
                                     An extra label shown under the main label,
                                     for example "ABC" on a 2A typing key.
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <div class="form-check form-switch">
-                                    <input
-                                        class="form-check-input"
-                                        type="checkbox"
-                                        id="slider-switch"
-                                        checked={slider}
-                                        onChange={(e) =>
-                                            setSlider(
-                                                (e.target as HTMLInputElement)
-                                                    .checked,
-                                            )
-                                        }
-                                    />
-                                    <label
-                                        class="form-check-label"
-                                        for="slider-switch"
-                                    >
-                                        Slider
-                                    </label>
-                                </div>
-
-                                <div class="form-text">
-                                    "Slider" keys are keys that will activate
-                                    their Left Key and Right Key inputs by
-                                    sliding your finger across the key.
                                 </div>
                             </div>
                         </>
