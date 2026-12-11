@@ -18,19 +18,19 @@ https://unexpected-keyboard-layout-editor.lixquid.com
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/)
-- [Yarn](https://yarnpkg.com/)
+- [npm](https://www.npmjs.com/)
 
 ### Getting Started
 
 1. Clone the repository
-2. Install dependencies: `yarn install`
-3. Start the development server: `yarn start`
-4. Open http://localhost:1234 in your browser
+2. Install dependencies: `npm install`
+3. Start the development server: `npm start`
+4. Open http://localhost:8080 in your browser
 
 Changes to the source files will be automatically reloaded in the browser.
 
 ### Building for Production
 
 1. Remove the `dist` folder: `rm -rf dist`
-2. Build the project: `yarn build`
+2. Build the project: `npm run build`
 3. The production files will be in the `dist` folder
