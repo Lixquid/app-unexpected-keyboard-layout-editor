@@ -39,6 +39,13 @@ export interface KeyData {
      */
     indication?: string;
     /**
+     * The semantic role hint for the keyboard app. Unknown values are treated
+     * as `normal` (the default), matching the app, so this is stored as
+     * undefined. Not editable in the editor; only preserved through import,
+     * edit and export.
+     */
+    role?: "normal" | "action" | "space_bar" | "suggestion";
+    /**
      * If this key can activate its {@link key5} or {@link key6} sequences by
      * swiping.
      */
@@ -174,6 +181,10 @@ const keyDataSchema = z.object({
     key8: z.string().default(""),
     anticircle: z.string().default(""),
     indication: z.string().optional(),
+    role: z
+        .enum(["normal", "action", "space_bar", "suggestion"])
+        .optional()
+        .catch(undefined),
     slider: z.boolean().default(false),
 });
 
@@ -278,6 +289,15 @@ const xmlSchema = z.object({
                             s: z.string().optional(),
                             anticircle: z.string().optional(),
                             indication: z.string().optional(),
+                            role: z
+                                .enum([
+                                    "normal",
+                                    "action",
+                                    "space_bar",
+                                    "suggestion",
+                                ])
+                                .optional()
+                                .catch(undefined),
                             slider: z.coerce.boolean().optional(),
                         }),
                     }),
@@ -339,6 +359,7 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
                         indication: key.indication
                             ? str(key.indication)
                             : undefined,
+                        role: key.role,
                     },
                 })),
             })),
@@ -395,6 +416,15 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
                 indication:
                     key.$.indication !== undefined
                         ? str(key.$.indication)
+                        : undefined,
+                // Unknown roles are treated as the default by the keyboard
+                // app (see Role.parse), so they are not stored.
+                role:
+                    key.$.role === "normal" ||
+                    key.$.role === "action" ||
+                    key.$.role === "space_bar" ||
+                    key.$.role === "suggestion"
+                        ? key.$.role
                         : undefined,
                 slider: key.$.slider ?? false,
             })),
