@@ -21,6 +21,14 @@ export interface RowProps {
     moveRow: (delta: number) => void;
     /** Callback to move the row to an absolute index within the keyboard */
     moveRowTo: (target: number) => void;
+    /** Callback to move one of this row's keys to another row; the insert
+     * index is clamped to the target row's length (append when out of
+     * range) */
+    moveKeyToRow: (
+        keyIndex: number,
+        toRowIndex: number,
+        insertIndex: number,
+    ) => void;
     /** If the row has a position above it */
     canMoveUp: boolean;
     /** If the row has a position below it */
@@ -132,6 +140,7 @@ export function Row(props: RowProps) {
                             keys.splice(target, 0, k!);
                             props.updateRow({ ...props.rowData, keys });
                         }}
+                        moveKeyToRow={props.moveKeyToRow}
                         keyboardData={props.keyboardData}
                         previewModifier={props.previewModifier}
                     />

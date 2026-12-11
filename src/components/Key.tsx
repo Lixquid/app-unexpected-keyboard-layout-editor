@@ -29,6 +29,13 @@ export interface KeyProps {
     keyIndex: number;
     /** Callback to move the key to an absolute index within its row */
     moveKeyTo: (target: number) => void;
+    /** Callback to move this key to another row; the insert index is
+     * clamped to the target row's length (append when out of range) */
+    moveKeyToRow: (
+        keyIndex: number,
+        toRowIndex: number,
+        insertIndex: number,
+    ) => void;
     /** Width multiplier applied by the containing row's scale (1 if none) */
     rowScale: number;
     /** The modifier simulated by the layout preview */
@@ -46,7 +53,8 @@ export function Key(props: KeyProps) {
         [props.keyboardData],
     );
 
-    /** Starts a pointer-based drag to reorder this key within its row. */
+    /** Starts a pointer-based drag to reorder this key within its row or
+     * move it to another row. */
     function handleKeyDragStart(e: PointerEvent) {
         if (!props.moveMode || e.button !== 0) return;
         const btn = e.currentTarget as HTMLElement;
@@ -55,20 +63,22 @@ export function Key(props: KeyProps) {
         let last: HTMLElement | null = null;
         const move = (ev: PointerEvent) => {
             const point = document.elementFromPoint(ev.clientX, ev.clientY);
-            const hit = point?.closest(
+            const keyHit = point?.closest(
                 "[data-key-index]",
             ) as HTMLElement | null;
-            /* Keys reorder within their row; the "Drop here to delete"
-               button (move mode only) deletes the dragged key. */
-            const target =
-                hit !== null &&
-                hit !== btn &&
-                hit.closest("[data-row-index]") === myRow
-                    ? hit
-                    : (point?.closest(
-                          "[data-drop-delete]",
-                      ) as HTMLElement | null);
-
+            const deleteHit = point?.closest(
+                "[data-drop-delete]",
+            ) as HTMLElement | null;
+            const rowHit = point?.closest(
+                "[data-row-index]",
+            ) as HTMLElement | null;
+            /* Keys can be dropped on other keys (within their row, or into
+               another row at that key's index), on another row's empty
+               space (append), or on the "Drop here to delete" button. */
+            let target: HTMLElement | null = null;
+            if (keyHit !== null && keyHit !== btn) target = keyHit;
+            else if (deleteHit !== null) target = deleteHit;
+            else if (rowHit !== null && rowHit !== myRow) target = rowHit;
             if (target === last) return;
             last?.classList.remove("drop-target");
             target?.classList.add("drop-target");
@@ -82,11 +92,31 @@ export function Key(props: KeyProps) {
             const t = last;
             last = null;
             t?.classList.remove("drop-target");
-            if (t !== null) {
-                if (t.hasAttribute("data-drop-delete")) props.deleteKey();
-                else if (t.dataset["keyIndex"] !== undefined)
-                    props.moveKeyTo(Number(t.dataset["keyIndex"]));
+            if (t === null) return;
+            if (t.hasAttribute("data-drop-delete")) {
+                props.deleteKey();
+                return;
             }
+            const targetRow = t.closest(
+                "[data-row-index]",
+            ) as HTMLElement | null;
+            const rowIndex = targetRow?.dataset["rowIndex"];
+            if (targetRow === null || rowIndex === undefined) return;
+            if (t.dataset["keyIndex"] === undefined)
+                // Dropped on a row's empty space: append to it.
+                props.moveKeyToRow(
+                    props.keyIndex,
+                    Number(rowIndex),
+                    Number.MAX_SAFE_INTEGER,
+                );
+            else if (targetRow === myRow)
+                props.moveKeyTo(Number(t.dataset["keyIndex"]));
+            else
+                props.moveKeyToRow(
+                    props.keyIndex,
+                    Number(rowIndex),
+                    Number(t.dataset["keyIndex"]),
+                );
         };
         document.addEventListener("pointermove", move);
         document.addEventListener("pointerup", finish);

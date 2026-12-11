@@ -199,6 +199,48 @@ export function App() {
                                                 rows,
                                             });
                                         }}
+                                        moveKeyToRow={(
+                                            keyIndex,
+                                            toRowIndex,
+                                            insertIndex,
+                                        ) => {
+                                            if (
+                                                toRowIndex < 0 ||
+                                                toRowIndex >=
+                                                    keyboard.rows.length
+                                            )
+                                                return;
+                                            const rows = keyboard.rows.map(
+                                                (r) => ({
+                                                    ...r,
+                                                    keys: [...r.keys],
+                                                }),
+                                            );
+                                            const source = rows[i];
+                                            const target = rows[toRowIndex];
+                                            if (
+                                                source === undefined ||
+                                                target === undefined
+                                            )
+                                                return;
+                                            const [moved] = source.keys.splice(
+                                                keyIndex,
+                                                1,
+                                            );
+                                            if (moved === undefined) return;
+                                            target.keys.splice(
+                                                Math.min(
+                                                    insertIndex,
+                                                    target.keys.length,
+                                                ),
+                                                0,
+                                                moved,
+                                            );
+                                            setKeyboard({
+                                                ...keyboard,
+                                                rows,
+                                            });
+                                        }}
                                         key={i}
                                         keyboardData={keyboard}
                                         previewModifier={previewModifier}
