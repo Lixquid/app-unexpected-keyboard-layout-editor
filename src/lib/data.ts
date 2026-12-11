@@ -362,7 +362,9 @@ const xmlSchema = z.object({
                         $: z
                             .object({
                                 height: z.coerce.number().positive().optional(),
-                                shift: z.coerce.number().positive().optional(),
+                                /* The app reads shift as a plain float;
+                                   negative offsets are legal. */
+                                shift: z.coerce.number().optional(),
                                 scale: z.coerce.number().positive().optional(),
                             })
                             .optional(),
@@ -371,14 +373,17 @@ const xmlSchema = z.object({
                                 xmlElement(
                                     z.object({
                                         $: z.object({
+                                            /* Zero is accepted, mirroring the
+                                               app: it collapses the key's
+                                               content box, leaving a narrow
+                                               padded sliver (handy as a
+                                               spacer with a large shift). */
                                             width: z.coerce
                                                 .number()
-                                                .positive()
+                                                .nonnegative()
                                                 .optional(),
-                                            shift: z.coerce
-                                                .number()
-                                                .positive()
-                                                .optional(),
+                                            /* Negative offsets are legal. */
+                                            shift: z.coerce.number().optional(),
                                             key0: z.string().optional(),
                                             key1: z.string().optional(),
                                             key2: z.string().optional(),

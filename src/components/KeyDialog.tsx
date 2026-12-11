@@ -511,7 +511,7 @@ export function KeyDialog(props: KeyDialogProps) {
                                         id="width-input"
                                         class="form-control"
                                         type="number"
-                                        min="10"
+                                        min="0"
                                         max="1000"
                                         step="1"
                                         value={width}
