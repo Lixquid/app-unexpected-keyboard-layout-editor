@@ -93,6 +93,12 @@ export interface KeyboardData {
     name: string;
     /** The writing script of the keyboard. */
     script: string;
+    /**
+     * The script used for the numpad's digits, when the script uses a
+     * different, non-ASCII set of numerals (e.g. Devanagari or Arabic).
+     * When unset, the keyboard app uses the main {@link script}.
+     */
+    numpadScript?: string;
     /** Rows in the keyboard. */
     rows: RowData[];
     /** If the default bottom row should be added. */
@@ -285,11 +291,13 @@ const xmlSchema = z.object({
                 bottomRow: xmlBoolean().optional(),
                 embedded_number_row: xmlBoolean().optional(),
                 locale_extra_keys: xmlBoolean().optional(),
+                numpad_script: z.string().optional(),
                 width: z.coerce.number().positive().optional(),
             })
             .transform((o) => ({
                 name: o.name,
                 script: o.script,
+                numpad_script: o.numpad_script,
                 width: o.width,
                 bottom_row: o.bottom_row ?? o.bottomRow,
                 embedded_number_row: o.embedded_number_row,
@@ -417,50 +425,57 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
             }));
     }
 
-    return {
-        keyboard: {
-            $: {
-                bottom_row: data.bottomRow ? undefined : false,
-                embedded_number_row: data.embeddedNumberRow ? true : undefined,
-                locale_extra_keys: data.localeExtraKeys ? undefined : false,
-                width: data.width,
-                name: str(data.name),
-                script: data.script !== "" ? str(data.script) : undefined,
-            },
-            modmap: data.modmap.length > 0 ? [modmapBlock] : undefined,
-            row: data.rows.map((row) => ({
-                $: {
-                    height: row.height !== 1 ? row.height : undefined,
-                    shift: row.shift !== 0 ? row.shift : undefined,
-                    scale: row.scale,
-                },
-                key: row.keys.map((key) => ({
-                    $: {
-                        width: key.width !== 1 ? key.width : undefined,
-                        shift: key.shift !== 0 ? key.shift : undefined,
-
-                        key0: key.key0 !== "" ? str(key.key0) : undefined,
-                        key1: key.key1 !== "" ? str(key.key1) : undefined,
-                        key2: key.key2 !== "" ? str(key.key2) : undefined,
-                        key3: key.key3 !== "" ? str(key.key3) : undefined,
-                        key4: key.key4 !== "" ? str(key.key4) : undefined,
-                        key5: key.key5 !== "" ? str(key.key5) : undefined,
-                        key6: key.key6 !== "" ? str(key.key6) : undefined,
-                        key7: key.key7 !== "" ? str(key.key7) : undefined,
-                        key8: key.key8 !== "" ? str(key.key8) : undefined,
-                        anticircle:
-                            key.anticircle !== "" && key.anticircle
-                                ? str(key.anticircle)
-                                : undefined,
-                        indication: key.indication
-                            ? str(key.indication)
-                            : undefined,
-                        role: key.role,
-                    },
-                })),
-            })),
+    const keyboard: XmlKeyboard["keyboard"] = {
+        $: {
+            bottom_row: data.bottomRow ? undefined : false,
+            embedded_number_row: data.embeddedNumberRow ? true : undefined,
+            locale_extra_keys: data.localeExtraKeys ? undefined : false,
+            width: data.width,
+            name: str(data.name),
+            script: data.script !== "" ? str(data.script) : undefined,
+            numpad_script:
+                data.numpadScript !== undefined
+                    ? str(data.numpadScript)
+                    : undefined,
         },
+        modmap: data.modmap.length > 0 ? [modmapBlock] : undefined,
+        row: data.rows.map((row) => ({
+            $: {
+                height: row.height !== 1 ? row.height : undefined,
+                shift: row.shift !== 0 ? row.shift : undefined,
+                scale: row.scale,
+            },
+            key: row.keys.map((key) => ({
+                $: {
+                    width: key.width !== 1 ? key.width : undefined,
+                    shift: key.shift !== 0 ? key.shift : undefined,
+
+                    key0: key.key0 !== "" ? str(key.key0) : undefined,
+                    key1: key.key1 !== "" ? str(key.key1) : undefined,
+                    key2: key.key2 !== "" ? str(key.key2) : undefined,
+                    key3: key.key3 !== "" ? str(key.key3) : undefined,
+                    key4: key.key4 !== "" ? str(key.key4) : undefined,
+                    key5: key.key5 !== "" ? str(key.key5) : undefined,
+                    key6: key.key6 !== "" ? str(key.key6) : undefined,
+                    key7: key.key7 !== "" ? str(key.key7) : undefined,
+                    key8: key.key8 !== "" ? str(key.key8) : undefined,
+                    anticircle:
+                        key.anticircle !== "" && key.anticircle
+                            ? str(key.anticircle)
+                            : undefined,
+                    indication: key.indication
+                        ? str(key.indication)
+                        : undefined,
+                    role: key.role,
+                },
+            })),
+        })),
     };
+    /* The xml builder emits a key with an undefined value as an empty
+       element, so remove the key when there is no modmap to avoid a stray
+       <modmap/> in every export. */
+    if (keyboard.modmap === undefined) delete keyboard.modmap;
+    return { keyboard };
 }
 
 /** Convert a {@link XmlKeyboard} to a {@link KeyboardData}. */
@@ -492,6 +507,12 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
     return {
         name: str(xml.keyboard?.$?.name, "Custom Layout"),
         script: str(xml.keyboard?.$?.script),
+        // The app rejects an empty numpad_script; treat it as unset.
+        numpadScript:
+            xml.keyboard.$?.numpad_script !== undefined &&
+            xml.keyboard.$?.numpad_script !== ""
+                ? xml.keyboard.$?.numpad_script
+                : undefined,
         rows: xml.keyboard.row.map((row) => ({
             height: row.$?.height ?? 1,
             shift: row.$?.shift ?? 0,

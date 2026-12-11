@@ -19,10 +19,12 @@ const scripts = [
     "bengali",
     "cyrillic",
     "devanagari",
+    "gujarati",
     "hangul",
     "hebrew",
     "latin",
     "persian",
+    "shavian",
     "urdu",
 ];
 
@@ -30,6 +32,9 @@ const scripts = [
 export function KeyboardDialog(props: KeyboardDialogProps) {
     const [name, setName] = useState(props.keyboard.name);
     const [script, setScript] = useState(props.keyboard.script);
+    const [numpadScript, setNumpadScript] = useState(
+        props.keyboard.numpadScript,
+    );
     const [hasBottomRow, setHasBottomRow] = useState(props.keyboard.bottomRow);
     const [embeddedNumberRow, setEmbeddedNumberRow] = useState(
         props.keyboard.embeddedNumberRow,
@@ -53,6 +58,7 @@ export function KeyboardDialog(props: KeyboardDialogProps) {
                                 ...props.keyboard,
                                 name,
                                 script,
+                                numpadScript,
                                 bottomRow: hasBottomRow,
                                 embeddedNumberRow,
                                 localeExtraKeys,
@@ -131,6 +137,58 @@ export function KeyboardDialog(props: KeyboardDialogProps) {
                             </li>
                         ))}
                     </ul>
+                </div>
+            </div>
+            <div class="mb-3">
+                {/* Numpad Script */}
+                <label class="form-label" for="numpad-script-input">
+                    Numpad Script
+                </label>
+                <div class="input-group">
+                    <input
+                        id="numpad-script-input"
+                        class="form-control"
+                        type="text"
+                        placeholder="Default (same as writing script)"
+                        value={numpadScript ?? ""}
+                        onInput={(e) => {
+                            const value = (e.target as HTMLInputElement).value;
+                            setNumpadScript(value === "" ? undefined : value);
+                        }}
+                    />
+                    <button
+                        class="btn btn-outline-secondary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    />
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <button
+                                type="button"
+                                class="dropdown-item"
+                                onClick={() => setNumpadScript(undefined)}
+                            >
+                                Default (same as writing script)
+                            </button>
+                        </li>
+                        {scripts.map((script) => (
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item"
+                                    onClick={() => setNumpadScript(script)}
+                                >
+                                    {capitalize(script)}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div class="form-text">
+                    The script used for the numpad&apos;s digits, for scripts
+                    that use a different set of numerals, such as Devanagari or
+                    Arabic. Defaults to the writing script.
                 </div>
             </div>
             <div class="mb-3">
