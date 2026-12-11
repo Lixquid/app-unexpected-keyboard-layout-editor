@@ -5,7 +5,7 @@ import { ModmapCard } from "./components/ModmapCard";
 import { NewCard } from "./components/NewCard";
 import { Row } from "./components/Row";
 import { KeyboardData, PreviewModifier, newRow } from "./lib/data";
-import { qwerty } from "./lib/keyboards";
+import { defaultTemplate, templateKeyboard } from "./lib/keyboards";
 import { HistoryQueue, useInitRef } from "./lib/util";
 
 /** Toggles bootstrap theme between light and dark */
@@ -20,7 +20,9 @@ function toggleDarkMode() {
 const HISTORY_SIZE = 100;
 
 export function App() {
-    const [keyboard, setKeyboardRaw] = useState<KeyboardData>(qwerty);
+    const [keyboard, setKeyboardRaw] = useState<KeyboardData>(() =>
+        templateKeyboard(defaultTemplate),
+    );
     const [showKeyboardDialog, setShowKeyboardDialog] = useState(false);
     const [moveMode, setMoveMode] = useState(false);
     const [showModmap, setShowModmap] = useState(false);

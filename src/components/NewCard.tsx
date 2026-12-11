@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import * as xml2js from "xml2js";
 import { KeyboardData, parseXmlKeyboard } from "../lib/data";
-import { keyboards } from "../lib/keyboards";
+import { templateKeyboard, templates } from "../lib/keyboards";
 
 /** Props for the NewCard component */
 export interface NewCardProps {
@@ -36,20 +36,39 @@ export function NewCard(props: NewCardProps) {
                                 setSelectedTemplate(template);
                             }}
                         >
-                            {Object.keys(keyboards).map((key) => (
-                                <option value={key} key={key}>
-                                    {key}
+                            {templates.map((template) => (
+                                <option
+                                    value={template.name}
+                                    key={template.name}
+                                >
+                                    {template.name}
                                 </option>
                             ))}
                         </select>
+                        <div class="form-text">
+                            Layout templates are from the{" "}
+                            <a
+                                href="https://github.com/Julow/Unexpected-Keyboard/tree/master/srcs/layouts"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                keyboard app
+                            </a>{" "}
+                            (CC0).
+                        </div>
                         <div class="d-flex justify-content-end align-items-center">
                             <button
                                 type="button"
                                 class="btn btn-primary mt-2"
                                 onClick={() => {
-                                    const k = keyboards[selectedTemplate];
-                                    if (k === undefined) return;
-                                    props.setKeyboard(k);
+                                    const template = templates.find(
+                                        (template) =>
+                                            template.name === selectedTemplate,
+                                    );
+                                    if (template === undefined) return;
+                                    props.setKeyboard(
+                                        templateKeyboard(template),
+                                    );
                                 }}
                                 disabled={selectedTemplate.length === 0}
                             >
