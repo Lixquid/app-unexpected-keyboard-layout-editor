@@ -416,9 +416,18 @@ export const qwerty: KeyboardData = {
         },
     ],
     bottomRow: true,
+    embeddedNumberRow: false,
+    localeExtraKeys: true,
 };
 
 export const keyboards: Record<string, KeyboardData> = {
-    Blank: { name: "Custom Layout", script: "", bottomRow: true, rows: [] },
+    Blank: {
+        name: "Custom Layout",
+        script: "",
+        bottomRow: true,
+        embeddedNumberRow: false,
+        localeExtraKeys: true,
+        rows: [],
+    },
     QWERTY: qwerty,
 };

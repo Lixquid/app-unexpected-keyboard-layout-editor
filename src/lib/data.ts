@@ -59,6 +59,12 @@ export interface KeyboardData {
     rows: RowData[];
     /** If the default bottom row should be added. */
     bottomRow: boolean;
+    /** If the layout includes its own number row, so the app's "Show number
+     * row" setting shouldn't add another one. Defaults to false. */
+    embeddedNumberRow: boolean;
+    /** If the app should add language-dependent extra keys. Defaults to
+     * true. */
+    localeExtraKeys: boolean;
     /** A width that overrides each row's width. */
     width?: number;
 }
@@ -99,6 +105,8 @@ export function newKeyboard(): KeyboardData {
         script: "",
         rows: [],
         bottomRow: true,
+        embeddedNumberRow: false,
+        localeExtraKeys: true,
     };
 }
 //#endregion
@@ -170,15 +178,24 @@ export function parseRowClipboard(text: string): RowData | undefined {
 /* xml2js parses xml out to objects where attributes are stored in the `$` key,
    and child elements are stored in the child element's name. */
 
+/** Boolean XML attribute, accepting a real boolean or the strings
+   "true"/"false" (unlike z.coerce.boolean(), "false" stays false). */
+const xmlBoolean = () =>
+    z
+        .union([z.boolean(), z.enum(["true", "false"])])
+        .transform((v) => v === true || v === "true");
+
 const xmlSchema = z.object({
     keyboard: z.object({
         $: z
             .object({
                 name: z.string().optional(),
                 script: z.string().optional(),
-                bottom_row: z.coerce.boolean().optional(),
+                bottom_row: xmlBoolean().optional(),
                 /** Deprecated alias for `bottom_row`. */
-                bottomRow: z.coerce.boolean().optional(),
+                bottomRow: xmlBoolean().optional(),
+                embedded_number_row: xmlBoolean().optional(),
+                locale_extra_keys: xmlBoolean().optional(),
                 width: z.coerce.number().positive().optional(),
             })
             .transform((o) => ({
@@ -186,6 +203,8 @@ const xmlSchema = z.object({
                 script: o.script,
                 width: o.width,
                 bottom_row: o.bottom_row ?? o.bottomRow,
+                embedded_number_row: o.embedded_number_row,
+                locale_extra_keys: o.locale_extra_keys,
             }))
             .optional(),
         row: z.array(
@@ -238,6 +257,8 @@ export function toXmlKeyboard(data: KeyboardData): XmlKeyboard {
         keyboard: {
             $: {
                 bottom_row: data.bottomRow ? undefined : false,
+                embedded_number_row: data.embeddedNumberRow ? true : undefined,
+                locale_extra_keys: data.localeExtraKeys ? undefined : false,
                 width: data.width,
                 name: str(data.name),
                 script: data.script !== "" ? str(data.script) : undefined,
@@ -291,6 +312,12 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
         if (isNaN(v)) return undefined;
         return v;
     }
+    // Raw xml2js attributes are strings, so a plain truthiness check would
+    // turn "false" into true.
+    function bool(value: boolean | string | undefined): boolean | undefined {
+        if (value === undefined) return undefined;
+        return value === true || value === "true";
+    }
 
     return {
         name: str(xml.keyboard?.$?.name, "Custom Layout"),
@@ -317,7 +344,9 @@ export function fromXmlKeyboard(xml: XmlKeyboard): KeyboardData {
                 slider: key.$.slider ?? false,
             })),
         })),
-        bottomRow: xml.keyboard.$?.bottom_row ?? true,
+        bottomRow: bool(xml.keyboard.$?.bottom_row) ?? true,
+        embeddedNumberRow: bool(xml.keyboard.$?.embedded_number_row) ?? false,
+        localeExtraKeys: bool(xml.keyboard.$?.locale_extra_keys) ?? true,
         width: xml.keyboard.$?.width,
     };
 }

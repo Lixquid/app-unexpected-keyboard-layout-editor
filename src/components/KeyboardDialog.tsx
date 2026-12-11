@@ -31,6 +31,12 @@ export function KeyboardDialog(props: KeyboardDialogProps) {
     const [name, setName] = useState(props.keyboard.name);
     const [script, setScript] = useState(props.keyboard.script);
     const [hasBottomRow, setHasBottomRow] = useState(props.keyboard.bottomRow);
+    const [embeddedNumberRow, setEmbeddedNumberRow] = useState(
+        props.keyboard.embeddedNumberRow,
+    );
+    const [localeExtraKeys, setLocaleExtraKeys] = useState(
+        props.keyboard.localeExtraKeys,
+    );
     const [width, setWidth] = useState(props.keyboard.width);
 
     return (
@@ -48,6 +54,8 @@ export function KeyboardDialog(props: KeyboardDialogProps) {
                                 name,
                                 script,
                                 bottomRow: hasBottomRow,
+                                embeddedNumberRow,
+                                localeExtraKeys,
                                 width,
                             });
                             props.onClose();
@@ -147,6 +155,60 @@ export function KeyboardDialog(props: KeyboardDialogProps) {
                         the Ctrl, Fn, Space, and Enter keys. If you want to
                         include your own bottom row in the layout, disable this
                         setting.
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                {/* Embedded Number Row Setting */}
+                <div class="form-check form-switch">
+                    <input
+                        id="embedded-number-row-input"
+                        class="form-check-input"
+                        type="checkbox"
+                        checked={embeddedNumberRow}
+                        onChange={(e) =>
+                            setEmbeddedNumberRow(
+                                (e.target as HTMLInputElement).checked,
+                            )
+                        }
+                    />
+                    <label
+                        class="form-check-label"
+                        for="embedded-number-row-input"
+                    >
+                        Embedded number row
+                    </label>
+                    <div class="form-text">
+                        Enable this if the layout includes its own number row,
+                        so the app's "Show number row" setting won't add another
+                        one on top.
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                {/* Locale Extra Keys Setting */}
+                <div class="form-check form-switch">
+                    <input
+                        id="locale-extra-keys-input"
+                        class="form-check-input"
+                        type="checkbox"
+                        checked={localeExtraKeys}
+                        onChange={(e) =>
+                            setLocaleExtraKeys(
+                                (e.target as HTMLInputElement).checked,
+                            )
+                        }
+                    />
+                    <label
+                        class="form-check-label"
+                        for="locale-extra-keys-input"
+                    >
+                        Locale extra keys
+                    </label>
+                    <div class="form-text">
+                        Automatically add extra keys needed by the current
+                        language. Disable to use only the keys defined in this
+                        layout.
                     </div>
                 </div>
             </div>
