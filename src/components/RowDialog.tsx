@@ -29,46 +29,64 @@ export function RowDialog(props: RowDialogProps) {
         <Modal
             title="Edit Row"
             onClose={props.onClose}
-            headerExtra={
-                <div class="btn-group ms-2" role="group" aria-label="Move row">
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        title="Move row up"
-                        disabled={!props.canMoveUp}
-                        onClick={() => {
-                            props.moveRow(-1);
-                            props.onClose();
-                        }}
-                    >
-                        <i class="bi bi-arrow-up" />
-                    </button>
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        title="Move row down"
-                        disabled={!props.canMoveDown}
-                        onClick={() => {
-                            props.moveRow(1);
-                            props.onClose();
-                        }}
-                    >
-                        <i class="bi bi-arrow-down" />
-                    </button>
-                </div>
-            }
             footer={
                 <div class="d-flex justify-content-between w-100">
-                    {/* Delete Row Button */}
-                    <button
-                        class="btn btn-outline-danger"
-                        onClick={() => {
-                            props.deleteRow();
-                            props.onClose();
-                        }}
-                    >
-                        Delete Row
-                    </button>
+                    {/* Row Settings Dropdown */}
+                    <div class="dropdown">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            Actions
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <button
+                                    type="button"
+                                    class={`dropdown-item ${
+                                        props.canMoveUp ? "" : "disabled"
+                                    }`}
+                                    onClick={() => {
+                                        props.moveRow(-1);
+                                        props.onClose();
+                                    }}
+                                >
+                                    Move Up
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    type="button"
+                                    class={`dropdown-item ${
+                                        props.canMoveDown ? "" : "disabled"
+                                    }`}
+                                    onClick={() => {
+                                        props.moveRow(1);
+                                        props.onClose();
+                                    }}
+                                >
+                                    Move Down
+                                </button>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item text-danger"
+                                    onClick={() => {
+                                        props.deleteRow();
+                                        props.onClose();
+                                    }}
+                                >
+                                    Delete Row
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                     <div>
                         {/* Save Row Button */}
                         <button

@@ -56,46 +56,64 @@ export function KeyDialog(props: KeyDialogProps) {
         <Modal
             title="Edit Key"
             onClose={props.onClose}
-            headerExtra={
-                <div class="btn-group ms-2" role="group" aria-label="Move key">
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        title="Move key left"
-                        disabled={!props.canMoveLeft}
-                        onClick={() => {
-                            props.moveKey(-1);
-                            props.onClose();
-                        }}
-                    >
-                        <i class="bi bi-arrow-left" />
-                    </button>
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        title="Move key right"
-                        disabled={!props.canMoveRight}
-                        onClick={() => {
-                            props.moveKey(1);
-                            props.onClose();
-                        }}
-                    >
-                        <i class="bi bi-arrow-right" />
-                    </button>
-                </div>
-            }
             footer={
                 <div class="d-flex justify-content-between w-100">
-                    {/* Delete Key Button */}
-                    <button
-                        class="btn btn-outline-danger"
-                        onClick={() => {
-                            props.deleteKey();
-                            props.onClose();
-                        }}
-                    >
-                        Delete Key
-                    </button>
+                    {/* Key Settings Dropdown */}
+                    <div class="dropdown">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            Actions
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <button
+                                    type="button"
+                                    class={`dropdown-item ${
+                                        props.canMoveLeft ? "" : "disabled"
+                                    }`}
+                                    onClick={() => {
+                                        props.moveKey(-1);
+                                        props.onClose();
+                                    }}
+                                >
+                                    Move Left
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    type="button"
+                                    class={`dropdown-item ${
+                                        props.canMoveRight ? "" : "disabled"
+                                    }`}
+                                    onClick={() => {
+                                        props.moveKey(1);
+                                        props.onClose();
+                                    }}
+                                >
+                                    Move Right
+                                </button>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item text-danger"
+                                    onClick={() => {
+                                        props.deleteKey();
+                                        props.onClose();
+                                    }}
+                                >
+                                    Delete Key
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                     <div>
                         {/* Save Button */}
                         <button
