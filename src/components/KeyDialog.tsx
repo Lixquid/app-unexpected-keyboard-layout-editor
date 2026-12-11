@@ -23,6 +23,18 @@ export interface KeyDialogProps {
     onClose: () => void;
 }
 
+/* Direction-slot permutations for the Actions menu. Slots are numbered as
+ * the keyboard numbers them (and as the app's key1-key8 attributes):
+ *   1 7 2
+ *   5 0 6
+ *   3 8 4
+ * Each entry is the source slot index (0-based, slot n = index n-1) the
+ * target slot takes its value from. */
+const ROTATE_CW = [2, 0, 3, 1, 7, 6, 4, 5];
+const ROTATE_CCW = [1, 3, 0, 2, 6, 7, 5, 4];
+const FLIP_HORIZONTAL = [1, 0, 3, 2, 5, 4, 6, 7];
+const FLIP_VERTICAL = [2, 3, 0, 1, 4, 5, 7, 6];
+
 /** A dialog for editing a single key on the keyboard */
 export function KeyDialog(props: KeyDialogProps) {
     const [shift, setShift] = useState(props.keyData.shift * 100);
@@ -134,6 +146,22 @@ export function KeyDialog(props: KeyDialogProps) {
         showToast("Key replaced");
     }
 
+    /** Rearranges the eight direction values (key1-key8) in place, per the
+     * given permutation; the main value (key0) and anticircle are not
+     * affected. */
+    function applyDirectionPermutation(src: number[]) {
+        const cur = [key1, key2, key3, key4, key5, key6, key7, key8];
+        const at = (i: number) => cur[src[i] ?? 0] ?? "";
+        setKey1(at(0));
+        setKey2(at(1));
+        setKey3(at(2));
+        setKey4(at(3));
+        setKey5(at(4));
+        setKey6(at(5));
+        setKey7(at(6));
+        setKey8(at(7));
+    }
+
     return (
         <>
             <Modal
@@ -199,6 +227,59 @@ export function KeyDialog(props: KeyDialogProps) {
                                         onClick={() => void pasteKey()}
                                     >
                                         Paste
+                                    </button>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider" />
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        onClick={() =>
+                                            applyDirectionPermutation(ROTATE_CW)
+                                        }
+                                    >
+                                        Rotate CW
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        onClick={() =>
+                                            applyDirectionPermutation(
+                                                ROTATE_CCW,
+                                            )
+                                        }
+                                    >
+                                        Rotate CCW
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        onClick={() =>
+                                            applyDirectionPermutation(
+                                                FLIP_HORIZONTAL,
+                                            )
+                                        }
+                                    >
+                                        Flip Horizontal
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        onClick={() =>
+                                            applyDirectionPermutation(
+                                                FLIP_VERTICAL,
+                                            )
+                                        }
+                                    >
+                                        Flip Vertical
                                     </button>
                                 </li>
                                 <li>
