@@ -19,6 +19,7 @@ const specialKeys = [
     "arrows",
     "box",
     "fn",
+    "compose",
     "meta",
     // ],
     // diacritics: [
@@ -41,6 +42,8 @@ const specialKeys = [
     "accent_dot_below",
     "accent_horn",
     "accent_hook_above",
+    "accent_double_grave",
+    "accent_small_caps",
     // ],
     // modes: [
     "config",
@@ -51,8 +54,13 @@ const specialKeys = [
     "switch_forward",
     "switch_backward",
     "switch_greekmath",
+    "switch_clipboard",
     "change_method",
     "change_method_prev",
+    "voice_typing",
+    "voice_typing_chooser",
+    "hide_self",
+    "change_dictionary",
     // ],
     // common: [
     "action",
@@ -70,10 +78,22 @@ const specialKeys = [
     "backspace",
     "delete",
     "insert",
+    "scroll_lock",
     "tab",
     "\\t",
     "space",
     "nbsp",
+    "nnbsp",
+    "zwj",
+    "zwnj",
+    // ],
+    // editing: [
+    "cursor_left",
+    "cursor_right",
+    "cursor_up",
+    "cursor_down",
+    "delete_word",
+    "forward_delete_word",
     // ],
     // function_keys: [
     "f1",
@@ -103,6 +123,15 @@ const specialKeys = [
     "blt",
     "bgt",
     // ],
+    // arabic: [
+    "combining_fatha",
+    "combining_dammah",
+    "combining_kasra",
+    "combining_sukun",
+    "combining_shaddah",
+    "combining_hamza_above",
+    "combining_hamza_below",
+    // ],
     // hebrew: [
     "qamats",
     "patah",
@@ -129,6 +158,12 @@ const specialKeys = [
     "meteg",
     "meteg_placeholder",
     // ],
+    // suggestions: [
+    "complete_first",
+    "complete_second",
+    "complete_third",
+    "complete_emoji",
+    // ],
     // actions: [
     "copy",
     "paste",
@@ -141,6 +176,7 @@ const specialKeys = [
     "replaceText",
     "textAssist",
     "autofill",
+    "removed",
     // ],
 ];
 
