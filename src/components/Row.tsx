@@ -11,6 +11,12 @@ export interface RowProps {
     updateRow: (row: RowData) => void;
     /** Callback to delete the row */
     deleteRow: () => void;
+    /** Callback to move the row up or down within the keyboard */
+    moveRow: (delta: number) => void;
+    /** If the row has a position above it */
+    canMoveUp: boolean;
+    /** If the row has a position below it */
+    canMoveDown: boolean;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -21,7 +27,7 @@ export function Row(props: RowProps) {
 
     return (
         <div
-            class="row"
+            class="row g-0"
             style={{ marginTop: props.rowData.shift * 5 + 0.2 + "rem" }}
         >
             <div
@@ -47,11 +53,22 @@ export function Row(props: RowProps) {
                                 ),
                             })
                         }
+                        moveKey={(delta) => {
+                            const keys = [...props.rowData.keys];
+                            const l = j + delta;
+                            if (l < 0 || l >= keys.length) return;
+                            const tmp = keys[j]!;
+                            keys[j] = keys[l]!;
+                            keys[l] = tmp;
+                            props.updateRow({ ...props.rowData, keys });
+                        }}
+                        canMoveLeft={j > 0}
+                        canMoveRight={j < props.rowData.keys.length - 1}
                         keyboardData={props.keyboardData}
                     />
                 ))}
             </div>
-            <div class="col-auto d-flex justify-content-center align-items-center">
+            <div class="col-auto d-flex justify-content-center align-items-center ps-2">
                 {/* Add Key Button */}
                 <button
                     class="btn btn-outline-success"
@@ -80,6 +97,9 @@ export function Row(props: RowProps) {
                     rowData={props.rowData}
                     updateRow={props.updateRow}
                     deleteRow={props.deleteRow}
+                    moveRow={props.moveRow}
+                    canMoveUp={props.canMoveUp}
+                    canMoveDown={props.canMoveDown}
                     onClose={() => setShowEditDialog(false)}
                 />
             )}

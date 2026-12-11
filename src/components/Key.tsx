@@ -11,6 +11,12 @@ export interface KeyProps {
     updateKey: (key: KeyData) => void;
     /** Callback to delete the key */
     deleteKey: () => void;
+    /** Callback to move the key left or right within its row */
+    moveKey: (delta: number) => void;
+    /** If the key has a position to its left */
+    canMoveLeft: boolean;
+    /** If the key has a position to its right */
+    canMoveRight: boolean;
     /** The entire keyboard data */
     keyboardData: KeyboardData;
 }
@@ -90,6 +96,9 @@ export function Key(props: KeyProps) {
                     keyData={props.keyData}
                     updateKey={props.updateKey}
                     deleteKey={props.deleteKey}
+                    moveKey={props.moveKey}
+                    canMoveLeft={props.canMoveLeft}
+                    canMoveRight={props.canMoveRight}
                     onClose={() => setDialogOpen(false)}
                 />
             )}

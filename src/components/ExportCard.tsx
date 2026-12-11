@@ -43,7 +43,9 @@ export function ExportCard(props: ExportCardProps) {
                 {xml && (
                     <div class="card mt-3">
                         <div class="card-body">
-                            <pre class="card-text">{xml}</pre>
+                            <pre class="card-text mb-0 overflow-auto">
+                                {xml}
+                            </pre>
                         </div>
                     </div>
                 )}

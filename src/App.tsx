@@ -32,7 +32,7 @@ export function App() {
 
     return (
         <>
-            <div class="container mx-auto py-5">
+            <div class="container py-5">
                 <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap">
                     <h1>Unexpected Keyboard Layout Editor</h1>
                     <div>
@@ -45,7 +45,7 @@ export function App() {
                         </button>
                         <a
                             href="https://lixquid.com"
-                            class="btn btn-outline-primary float-end"
+                            class="btn btn-outline-primary"
                         >
                             <i class="bi bi-box-arrow-up-right me-2" />
                             lixquid.com
@@ -68,12 +68,12 @@ export function App() {
                     .
                 </p>
                 <NewCard setKeyboard={setKeyboard} />
-                <div class="card" style={{ minWidth: "50rem" }}>
+                <div class="card">
                     <div class="card-header">
                         <h4 class="mb-0">Keyboard Layout</h4>
                     </div>
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div>
                                 <button
                                     class="btn btn-outline-secondary me-2"
@@ -110,42 +110,67 @@ export function App() {
                             </button>
                         </div>
                         <hr />
-                        {keyboard.rows.map((row, i) => (
-                            <Row
-                                rowData={row}
-                                updateRow={(row) =>
-                                    setKeyboard({
-                                        ...keyboard,
-                                        rows: keyboard.rows.map((r, j) =>
-                                            j === i ? row : r,
-                                        ),
-                                    })
-                                }
-                                deleteRow={() =>
-                                    setKeyboard({
-                                        ...keyboard,
-                                        rows: keyboard.rows.filter(
-                                            (_, j) => j !== i,
-                                        ),
-                                    })
-                                }
-                                key={i}
-                                keyboardData={keyboard}
-                            />
-                        ))}
-                        {/* Add Row Button */}
-                        <button
-                            class="btn btn-outline-success w-100 mt-3"
-                            onClick={() => {
-                                setKeyboard({
-                                    ...keyboard,
-                                    rows: [...keyboard.rows, newRow()],
-                                });
-                            }}
-                        >
-                            <i class="bi bi-plus-lg me-2" />
-                            Add Row
-                        </button>
+                        {/* The keyboard itself is wider than a phone screen;
+                            let it scroll horizontally instead of pushing the
+                            whole page wider. */}
+                        <div class="overflow-x-auto">
+                            <div style={{ minWidth: "50rem" }}>
+                                {keyboard.rows.map((row, i) => (
+                                    <Row
+                                        rowData={row}
+                                        updateRow={(row) =>
+                                            setKeyboard({
+                                                ...keyboard,
+                                                rows: keyboard.rows.map(
+                                                    (r, j) =>
+                                                        j === i ? row : r,
+                                                ),
+                                            })
+                                        }
+                                        deleteRow={() =>
+                                            setKeyboard({
+                                                ...keyboard,
+                                                rows: keyboard.rows.filter(
+                                                    (_, j) => j !== i,
+                                                ),
+                                            })
+                                        }
+                                        moveRow={(delta) => {
+                                            const rows = [...keyboard.rows];
+                                            const j = i + delta;
+                                            if (j < 0 || j >= rows.length)
+                                                return;
+                                            const tmp = rows[i]!;
+                                            rows[i] = rows[j]!;
+                                            rows[j] = tmp;
+                                            setKeyboard({
+                                                ...keyboard,
+                                                rows,
+                                            });
+                                        }}
+                                        canMoveUp={i > 0}
+                                        canMoveDown={
+                                            i < keyboard.rows.length - 1
+                                        }
+                                        key={i}
+                                        keyboardData={keyboard}
+                                    />
+                                ))}
+                                {/* Add Row Button */}
+                                <button
+                                    class="btn btn-outline-success w-100 mt-3"
+                                    onClick={() => {
+                                        setKeyboard({
+                                            ...keyboard,
+                                            rows: [...keyboard.rows, newRow()],
+                                        });
+                                    }}
+                                >
+                                    <i class="bi bi-plus-lg me-2" />
+                                    Add Row
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <ExportCard keyboard={keyboard} />

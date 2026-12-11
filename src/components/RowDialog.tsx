@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import { RowData } from "../lib/data";
+import { Modal } from "./Modal";
 
 /** Props for the RowDialog component */
 export interface RowDialogProps {
@@ -9,6 +10,12 @@ export interface RowDialogProps {
     updateRow: (row: RowData) => void;
     /** Callback to delete the row */
     deleteRow: () => void;
+    /** Callback to move the row up or down within the keyboard */
+    moveRow: (delta: number) => void;
+    /** If the row has a position above it */
+    canMoveUp: boolean;
+    /** If the row has a position below it */
+    canMoveDown: boolean;
     /** Callback to close the dialog */
     onClose: () => void;
 }
@@ -19,117 +26,119 @@ export function RowDialog(props: RowDialogProps) {
     const [shift, setShift] = useState(props.rowData.shift * 100);
 
     return (
-        <>
-            <div class="modal d-block" role="dialog">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h3 class="modal-title">Edit Row</h3>
-                            <button
-                                type="button"
-                                class="btn-close"
-                                aria-label="Close"
-                                onClick={props.onClose}
-                            />
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                {/* Row Height Setting */}
-                                <label
-                                    class="form-label"
-                                    for="row-height-input"
-                                >
-                                    Row Height
-                                </label>
-                                <div class="input-group">
-                                    <input
-                                        id="row-height-input"
-                                        class="form-control"
-                                        type="number"
-                                        min="10"
-                                        step="1"
-                                        value={height}
-                                        onInput={(e) =>
-                                            setHeight(
-                                                parseInt(
-                                                    (
-                                                        e.target as HTMLInputElement
-                                                    ).value,
-                                                ),
-                                            )
-                                        }
-                                    />
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                {/* Row Shift Setting */}
-                                <label class="form-label" for="row-shift-input">
-                                    Row Top Padding
-                                </label>
-                                <div class="input-group">
-                                    <input
-                                        id="row-shift-input"
-                                        class="form-control"
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={shift}
-                                        onInput={(e) =>
-                                            setShift(
-                                                parseInt(
-                                                    (
-                                                        e.target as HTMLInputElement
-                                                    ).value,
-                                                ),
-                                            )
-                                        }
-                                    />
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <div class="d-flex justify-content-between w-100">
-                                {/* Delete Row Button */}
-                                <button
-                                    class="btn btn-outline-danger"
-                                    onClick={() => {
-                                        props.deleteRow();
-                                        props.onClose();
-                                    }}
-                                >
-                                    Delete Row
-                                </button>
-                                <div>
-                                    {/* Save Row Button */}
-                                    <button
-                                        class="btn btn-primary"
-                                        onClick={() => {
-                                            props.updateRow({
-                                                ...props.rowData,
-                                                height: height / 100,
-                                                shift: shift / 100,
-                                            });
-                                            props.onClose();
-                                        }}
-                                    >
-                                        Save
-                                    </button>
-                                    {/* Cancel Button */}
-                                    <button
-                                        class="btn btn-secondary ms-2"
-                                        onClick={props.onClose}
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+        <Modal
+            title="Edit Row"
+            onClose={props.onClose}
+            headerExtra={
+                <div class="btn-group ms-2" role="group" aria-label="Move row">
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        title="Move row up"
+                        disabled={!props.canMoveUp}
+                        onClick={() => {
+                            props.moveRow(-1);
+                            props.onClose();
+                        }}
+                    >
+                        <i class="bi bi-arrow-up" />
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        title="Move row down"
+                        disabled={!props.canMoveDown}
+                        onClick={() => {
+                            props.moveRow(1);
+                            props.onClose();
+                        }}
+                    >
+                        <i class="bi bi-arrow-down" />
+                    </button>
+                </div>
+            }
+            footer={
+                <div class="d-flex justify-content-between w-100">
+                    {/* Delete Row Button */}
+                    <button
+                        class="btn btn-outline-danger"
+                        onClick={() => {
+                            props.deleteRow();
+                            props.onClose();
+                        }}
+                    >
+                        Delete Row
+                    </button>
+                    <div>
+                        {/* Save Row Button */}
+                        <button
+                            class="btn btn-primary"
+                            onClick={() => {
+                                props.updateRow({
+                                    ...props.rowData,
+                                    height: height / 100,
+                                    shift: shift / 100,
+                                });
+                                props.onClose();
+                            }}
+                        >
+                            Save
+                        </button>
+                        {/* Cancel Button */}
+                        <button
+                            class="btn btn-secondary ms-2"
+                            onClick={props.onClose}
+                        >
+                            Cancel
+                        </button>
                     </div>
                 </div>
+            }
+        >
+            <div class="mb-3">
+                {/* Row Height Setting */}
+                <label class="form-label" for="row-height-input">
+                    Row Height
+                </label>
+                <div class="input-group">
+                    <input
+                        id="row-height-input"
+                        class="form-control"
+                        type="number"
+                        min="10"
+                        step="1"
+                        value={height}
+                        onInput={(e) =>
+                            setHeight(
+                                parseInt((e.target as HTMLInputElement).value),
+                            )
+                        }
+                    />
+                    <span class="input-group-text">%</span>
+                </div>
             </div>
-            <div class="modal-backdrop fade show" />
-        </>
+            <div class="mb-3">
+                {/* Row Shift Setting */}
+                <label class="form-label" for="row-shift-input">
+                    Row Top Padding
+                </label>
+                <div class="input-group">
+                    <input
+                        id="row-shift-input"
+                        class="form-control"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={shift}
+                        onInput={(e) =>
+                            setShift(
+                                parseInt((e.target as HTMLInputElement).value),
+                            )
+                        }
+                    />
+                    <span class="input-group-text">%</span>
+                </div>
+            </div>
+        </Modal>
     );
 }

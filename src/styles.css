@@ -1,0 +1,12 @@
+/* Styles that bootstrap does not provide a utility for (bootstrap 5.3 has
+   no z-index utilities). */
+
+/* Keeps the key-input autocomplete suggestions above surrounding modal
+   content. */
+.autocomplete-dropdown {
+    z-index: 1;
+    /* The dropdown opens upwards, into the region grid above the input;
+       cap its height so it never exceeds the scrollable modal body. */
+    max-height: 12rem;
+    overflow-y: auto;
+}

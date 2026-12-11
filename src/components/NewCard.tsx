@@ -74,7 +74,7 @@ export function NewCard(props: NewCardProps) {
                                 href="https://github.com/Julow/Unexpected-Keyboard/tree/master/res/xml"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="form-label"
+                                class="mb-2"
                             >
                                 Examples
                             </a>

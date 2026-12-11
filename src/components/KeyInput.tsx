@@ -144,56 +144,71 @@ const specialKeys = [
     // ],
 ];
 
+/** Normalizes an input value for matching against special key names. */
+function normalizeForMatch(value: string): string {
+    let input = value.trim().toLocaleLowerCase();
+    // Strip "loc " from the beginning of the input
+    if (input.startsWith("loc ")) {
+        input = input.slice(4);
+    }
+    return input;
+}
+
 /** An input for modifying a central or corner key */
 export function KeyInput(props: KeyInputProps) {
     const [autoComplete, setAutoComplete] = useState<string[]>([]);
     const [showAutoComplete, setShowAutoComplete] = useState(false);
-    const autoCompleteRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         // Add a click listener to the document to hide the autocomplete
-        // suggestions when the user clicks outside the suggestions
-        const listener = () => {
+        // suggestions when the user clicks outside of this component.
+        const listener = (e: MouseEvent) => {
+            if (containerRef.current?.contains(e.target as Node)) return;
             setShowAutoComplete(false);
         };
         document.addEventListener("click", listener);
         return () => document.removeEventListener("click", listener);
     }, []);
 
+    /** Updates the suggestion list from the given raw input value. */
+    function updateSuggestions(value: string) {
+        const input = normalizeForMatch(value);
+        if (input.length === 0) {
+            setAutoComplete([]);
+            return;
+        }
+        const matches = specialKeys.filter((key) => key.startsWith(input));
+        // If the input is already an exact special key name, there is nothing
+        // left to autocomplete.
+        if (matches.length === 1 && matches[0] === input) {
+            setAutoComplete([]);
+        } else {
+            setAutoComplete(matches);
+        }
+    }
+
     return (
-        <div class="position-relative">
+        <div class="position-relative" ref={containerRef}>
             <input
                 class="form-control"
                 type="text"
                 value={props.input ?? ""}
                 onInput={(e) => {
                     const value = (e.target as HTMLInputElement).value;
-                    let input = value.trim().toLocaleLowerCase();
-                    // Strip "loc " from the beginning of the input
-                    if (input.startsWith("loc ")) {
-                        input = input.slice(4);
-                    }
-                    if (input.length === 0) {
-                        setAutoComplete([]);
-                    } else {
-                        setAutoComplete(
-                            specialKeys.filter((key) =>
-                                key.startsWith(input.toLowerCase()),
-                            ),
-                        );
-                    }
+                    updateSuggestions(value);
                     setShowAutoComplete(true);
                     props.updateInput(value);
                 }}
-                onFocus={() => setShowAutoComplete(true)}
-                onClick={(e) => e.stopPropagation()}
+                onFocus={(e) => {
+                    // Regenerate suggestions from the current value, so the
+                    // list is not stale after re-focusing the input.
+                    updateSuggestions(e.currentTarget.value);
+                    setShowAutoComplete(true);
+                }}
             />
             {autoComplete.length > 0 && showAutoComplete && (
-                <div
-                    class="position-absolute w-100 top-100 list-group"
-                    style={{ zIndex: 1 }}
-                    ref={autoCompleteRef}
-                >
+                <div class="position-absolute w-100 bottom-100 list-group autocomplete-dropdown">
                     {autoComplete.map((key, i) => (
                         <button
                             class="list-group-item list-group-item-action"
@@ -203,7 +218,7 @@ export function KeyInput(props: KeyInputProps) {
                                         ? "loc "
                                         : "") + key,
                                 );
-                                setAutoComplete([]);
+                                setShowAutoComplete(false);
                             }}
                             key={i}
                         >
