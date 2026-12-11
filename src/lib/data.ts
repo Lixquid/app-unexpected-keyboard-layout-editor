@@ -111,6 +111,53 @@ export function getKeyboardWidth(data: KeyboardData): number {
 }
 //#endregion
 
+//#region Clipboard
+
+/** Schema for validating a copied {@link KeyData} object. */
+const keyDataSchema = z.object({
+    width: z.number().default(1),
+    shift: z.number().default(0),
+    key0: z.string().default(""),
+    key1: z.string().default(""),
+    key2: z.string().default(""),
+    key3: z.string().default(""),
+    key4: z.string().default(""),
+    key5: z.string().default(""),
+    key6: z.string().default(""),
+    key7: z.string().default(""),
+    key8: z.string().default(""),
+    slider: z.boolean().default(false),
+});
+
+/** Schema for validating a copied {@link RowData} object. */
+const rowDataSchema = z.object({
+    height: z.number().default(1),
+    shift: z.number().default(0),
+    keys: z.array(keyDataSchema).default([]),
+});
+
+/** Parse clipboard text as copied key data, or `undefined` if invalid. */
+export function parseKeyClipboard(text: string): KeyData | undefined {
+    try {
+        const result = keyDataSchema.safeParse(JSON.parse(text));
+        return result.success ? result.data : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Parse clipboard text as copied row data, or `undefined` if invalid. */
+export function parseRowClipboard(text: string): RowData | undefined {
+    try {
+        const result = rowDataSchema.safeParse(JSON.parse(text));
+        return result.success ? result.data : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+//#endregion
+
 //#region Serialization
 
 /* xml2js parses xml out to objects where attributes are stored in the `$` key,
